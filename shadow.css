@@ -1,0 +1,42 @@
+.noon-entry{min-height:44px;color:var(--blue);border:1px solid #356780;background:#102d3e;width:100%;margin-bottom:14px}
+.sh{width:min(1100px,92%);padding:12px 0 60px}
+.sh h1{margin:10px 0;line-height:1.35}
+.sh p,.sh-row{color:#c4d9e4;line-height:1.6}
+.sh p{margin:8px 0 15px}
+.sh-row,.sh-buttons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sh-presets,.sh-grid,.sh-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+.sh-presets{grid-template-columns:repeat(4,1fr);gap:8px}
+.sh button:not(.back){border:1px solid #34566c;min-height:44px;padding-inline:8px;font-size:15px}
+.sh button[aria-pressed=true]{background:#153749;color:var(--blue);border-color:var(--blue)}
+.sh-grid section{border:1px solid #264351;border-radius:14px;background:#081520;overflow:hidden}
+.sh-grid .sh-row{padding:12px 16px}
+.sh-grid strong,.sh-grid b{color:var(--tone)}
+.sh-grid strong{font-size:22px;white-space:nowrap}
+.sh-grid svg{display:block;width:100%;height:auto;stroke:none;direction:ltr}
+.sh-grid text{fill:#b8d3e2;font-size:20px;text-anchor:middle}
+.sh .sh-cut{color:#ffad68;margin:0 14px 10px}
+.sh-controls{gap:32px}
+.sh-controls b,.sh summary,.sh details bdi{color:var(--blue)}
+.sh-controls input{width:100%;height:44px}
+.sh-buttons button{flex:1}
+.sh summary{border-top:1px solid #25404f;padding:16px 0;cursor:pointer}
+.sh details bdi{display:block;text-align:center}
+@media(max-width:800px){
+.sh-grid,.sh-controls{grid-template-columns:1fr;gap:12px}
+.sh-grid svg{max-width:520px;margin:auto}
+.sh-presets{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+.sh h1{font-size:25px}
+.sh .back{padding:0}
+.sh .sh-row,.sh p,.sh button:not(.back){font-size:13px}
+.sh-grid .sh-row{padding:8px 12px}
+.sh-grid text{font-size:22px}
+.sh-grid strong{font-size:17px}
+.sh-buttons{gap:4px}
+.sh-presets,.sh-grid,.sh-controls{margin:12px 0}
+}
+.sh-fine{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:4px 0 10px}
+.sh-fine button{color:var(--blue)}
+.sh-fine button:disabled{opacity:.4}
+.sh-fine input{min-width:0;margin:0}

@@ -1,0 +1,85 @@
+nav{gap:clamp(1px,.75vw,18px)}
+.moonLink,.trail,.subtle{color:var(--blue);font-size:14px}
+.moonLink,.trail{width:100%;margin-block:5px}
+.moonLink{border:1px solid #285065;margin:0 0 10px}
+.subtle{color:var(--muted);width:100%}
+.atlas{grid-template-columns:minmax(0,1fr) clamp(300px,24vw,390px);padding-block:18px}
+.theatre{display:flex;flex-direction:column;min-width:0;margin-inline-start:3vw}
+.atlasbar,.viewbar,.mapkey,.timepair,.moonTitle,.moonRatio,.answers,.trailhead{display:flex;align-items:center;justify-content:space-between}
+.atlasbar .back{position:static}
+.orbitbox{flex:1;min-height:330px;position:relative;overflow:hidden;container-type:size;display:grid;place-items:center;direction:ltr}
+.universe{width:min(85cqw,168cqh);aspect-ratio:1.94;position:absolute;display:grid;place-items:center;rotate:-11deg}
+.track{position:absolute;aspect-ratio:1.94;border:1px solid #365368;border-radius:50%;box-shadow:inset 0 0 15px #28415f12}
+.track.selected{border-color:#5bd7f5}
+.hostplanet{width:26%;position:absolute;aspect-ratio:1;pointer-events:none;rotate:11deg}
+.hostplanet img{position:absolute;inset:-70%;width:240%;height:240%}
+.orbiter{position:absolute;width:clamp(32px,7cqw,75px);aspect-ratio:1;transform:translate(-50%,-50%) rotate(11deg);padding:0;min-height:0;min-width:0;border-radius:50%;display:grid;place-items:center}
+.orbiter img{width:100%;display:block;border-radius:50%}
+.orbiter.marked{outline:1px solid var(--blue);outline-offset:5px;z-index:1}
+.orbiter:hover{outline:2px solid white;outline-offset:4px}
+.mapkey{gap:6px;justify-content:center;min-height:56px}
+.mapkey button{padding:0 16px;color:var(--muted);border:1px solid transparent;font-size:14px}
+.mapkey img{width:30px}
+.mapkey .active,.answers .yes{border-color:#327085;color:var(--blue);background:#112632}
+.viewbar{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.viewbar>div:last-child{display:flex;direction:ltr;align-items:center;font-size:13px}
+.viewbar .group button{min-height:38px}
+.theatre p{margin-top:7px}
+.atlas aside h1{margin:0;font-size:clamp(36px,3.6vw,61px)}
+.moonTitle{gap:8px;margin:10px 0}
+.lens{position:relative;flex:none;padding:0}
+.lens img{width:clamp(75px,6vw,105px)}
+.lens svg{position:absolute;bottom:0;right:0;background:#123547;border-radius:50%;width:26px;height:26px;padding:4px}
+.timepair{margin-bottom:14px;gap:10px}
+.timepair button{flex:1;border:1px solid #354550;color:#cae5f5;font-size:14px}
+.atlas aside dl{margin-bottom:20px}
+.magnified img{width:100%}
+.lunarPair .well{width:min(30vh,34vw)}
+.lunarPair .well img{inset:0;width:100%}
+.moonRatio{margin-top:24px;padding:10px 0;color:var(--blue);font-size:19px}
+.moonRatio strong{font-size:32px}
+.lunarPair table{margin:14px 0}
+.lunarPair .trail,.discovery .primary{background:var(--blue);color:#05141b}
+.discovery{width:min(780px,92%)}
+.trailhead{margin-top:14px}
+.discovery progress{width:100%;accent-color:var(--blue);height:7px}
+.discovery h1{font-size:clamp(26px,3.1vw,44px);margin-block:25px}
+.answers{gap:16px}
+.answers button{width:50%;padding:18px;flex-direction:column;min-width:0;border:1px solid var(--line);font-size:19px}
+.answers img{width:min(24vh,31vw)}
+.answers .no{border-color:var(--orange)}
+.discovery p{font-size:14px;margin-top:14px}
+.discovery [role=status]{color:var(--blue);padding:15px 0}
+.discovery ol{padding:0;list-style:none}
+.discovery li{display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);padding:10px 0;font-size:14px;color:var(--muted)}
+.discovery li strong{display:block;font-size:16px;color:white}
+.discovery li img{width:54px}
+@media(max-width:1150px){nav svg{display:none}.mapkey button{padding:0 7px;font-size:12px}}
+@media(max-width:960px){nav button{padding:0 3px}header .index{margin:0}.language{margin-inline-end:0}.atlas{grid-template-columns:minmax(0,1fr) 270px}.mapkey button{padding:0 3px;gap:4px}}
+@media(max-width:860px){
+.atlas{padding-block:10px}.theatre{margin:0}.orbitbox{min-height:clamp(232px,52vw,350px)}
+.atlas aside{padding-top:16px}.atlas aside .moonTitle{margin:0}.atlas aside h1{font-size:40px}
+.mapkey button{flex:1;max-width:160px}.atlasbar .group button,.viewbar .group button{padding:0 10px}
+.atlas aside dl{margin-bottom:12px}.atlas aside .timepair{margin:0 0 10px}
+}
+@media(max-width:600px){
+nav button{font-size:11px;padding:0 2px;min-width:0}
+.mapkey img{width:25px}.mapkey button{flex-direction:column;gap:3px;padding:4px 0;font-size:11px}
+.viewbar{margin-top:6px;padding-top:7px}.viewbar .group button{padding:0 7px;font-size:11px}
+.atlasbar .back{font-size:13px}.atlasbar .group button{font-size:12px}
+.theatre p{font-size:11px}.atlas aside .moonTitle h1{font-size:36px}
+.atlas aside .lens img{width:64px}.atlas aside dl div{padding:7px 0}
+.lunarPair table{font-size:12px}.lunarPair td{padding-inline:4px}
+.lunarPair .pair strong{font-size:14px}
+.discovery .answers{gap:8px}.answers button{font-size:16px;padding:12px 5px}
+[dir=rtl] .mapkey button{font-size:12px}
+}
+
+@media(max-width:860px){
+ .theatre .orbitbox{flex:none;height:clamp(225px,58vw,384px);container-type:normal}
+ .orbitbox .universe{width:min(85%,608px)}
+ .orbiter{width:clamp(30px,8vw,56px)}
+}
+.hostplanet{overflow:hidden;border-radius:50%}
+.orbiter:focus-visible{outline:2px solid white;outline-offset:6px}
+

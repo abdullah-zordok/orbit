@@ -1,0 +1,64 @@
+{
+  "name": "orbit-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4717 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test qa/domain.mjs",
+    "verify:eclipses": "npm run build && node qa/eclipses.mjs && node qa/phases.mjs",
+    "verify:year": "npm test && npm run build && node qa/seasons.mjs",
+    "verify:retro": "npm test && npm run build && node qa/retro.mjs",
+    "verify:solar": "npm test && npm run build && node qa/solar.mjs",
+    "verify:sky": "npm test && npm run build && node qa/conjunction.mjs",
+    "verify:disks": "npm test && npm run build && node qa/disks.mjs",
+    "verify:edge16": "npm run build && node qa/shadow.mjs --edge",
+    "verify:shadow": "npm test && npm run build && node qa/shadow.mjs",
+    "verify:round16": "npm run verify:shadow && node qa/regression12.mjs --round16",
+    "verify:edge15": "npm run build && node qa/parallax.mjs --edge",
+    "verify:parallax": "npm test && npm run build && node qa/parallax.mjs",
+    "verify:round15": "npm run verify:parallax && node qa/regression12.mjs --round15",
+    "verify:edge14": "npm run build && node qa/kepler.mjs --edge",
+    "verify:ellipse": "npm test && npm run build && node qa/kepler.mjs",
+    "verify:round14": "npm run verify:ellipse && node qa/regression12.mjs --round14",
+    "verify:edge13": "npm run build && node qa/mystery.mjs --edge",
+    "verify:mystery": "npm test && npm run build && node qa/mystery.mjs",
+    "verify:round13": "npm run verify:mystery && node qa/regression12.mjs --round13",
+    "verify:edge12": "npm run build && node qa/transit.mjs --edge",
+    "verify:transit": "npm test && npm run build && node qa/transit.mjs",
+    "verify:round12": "npm run verify:transit && node qa/regression12.mjs",
+    "verify:round11": "npm run verify:disks && node qa/conjunction.mjs && node qa/solar.mjs && node qa/retro.mjs && node qa/seasons.mjs && node qa/signal.mjs && node qa/eclipses.mjs && node qa/phases.mjs && npm run verify:previous",
+    "verify:round10": "npm run verify:sky && node qa/solar.mjs && node qa/retro.mjs && node qa/seasons.mjs && node qa/signal.mjs && node qa/eclipses.mjs && node qa/phases.mjs && npm run verify:previous",
+    "verify:round9": "npm run verify:solar && node qa/retro.mjs && node qa/seasons.mjs && node qa/signal.mjs && node qa/eclipses.mjs && node qa/phases.mjs && npm run verify:previous",
+    "verify:round8": "npm run verify:retro && node qa/seasons.mjs && node qa/signal.mjs && node qa/eclipses.mjs && node qa/phases.mjs && npm run verify:previous",
+    "verify:round7": "npm run verify:year && node qa/signal.mjs && node qa/eclipses.mjs && node qa/phases.mjs && npm run verify:previous",
+    "verify:round6": "npm run verify:light && node qa/eclipses.mjs && node qa/phases.mjs && npm run verify:previous",
+    "verify:light": "npm test && npm run build && node qa/signal.mjs",
+    "verify:previous": "node qa/smoke.mjs && node qa/atlas.mjs"
+  },
+  "dependencies": {
+    "three": "^0.180.0",
+    "@fontsource-variable/space-grotesk": "^5.2.5",
+    "@fontsource-variable/noto-sans-arabic": "^5.2.5"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.0",
+    "playwright": "^1.56.0"
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

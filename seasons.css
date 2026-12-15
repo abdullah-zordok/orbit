@@ -1,0 +1,63 @@
+.year-link,.year-test{color:#06151e;background:var(--blue);font-weight:650;min-height:46px}
+.year-link{width:100%;margin-bottom:6px}
+.year{width:min(1040px,92%);padding-top:12px}
+.year-top,.year-row,.year-select{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.year h1{margin:6px 0;line-height:1.35}
+.year h2{font-size:21px;margin:14px 0}
+.year p{margin:6px 0 12px;line-height:1.65}
+.year-scene,.year-presets,#y-compare{display:grid;grid-template-columns:1fr 1fr}
+.year-scene{border-top:1px solid var(--line);padding:10px 0 18px;background:radial-gradient(ellipse,#0d344b55,transparent 74%)}
+.year-scene section{text-align:center;min-width:0}
+.year-scene section+section,#y-compare div+div{border-inline-start:1px solid var(--line)}
+.year-scene b{font-size:14px;font-weight:500;color:#c1d7e6}
+.year svg{display:block;width:100%;height:auto;stroke:none;overflow:visible}
+.year-scene svg{height:clamp(175px,21vw,266px)}
+.ysun{filter:drop-shadow(0 0 12px #ff701558)}
+.year-presets{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.year-presets button,.year-question button,#y-reverse{border:1px solid #345467;font-size:14px}
+.year-presets [aria-pressed=true],.year-question button.right{color:var(--blue);background:#112f3e;border-color:#52c2e2}
+.year-row{font-size:14px}
+.year-row span{color:var(--blue);font-weight:600}
+.year input[type=range]{height:44px;margin:0;width:100%}
+.year-select{gap:6%;border-block:1px solid var(--line);padding:14px 0}
+.year-select>label{display:grid;font-size:14px;gap:5px;width:32%}
+.year-select select{width:100%;font-size:16px;color:white}
+.year-select>div{flex:1}
+#y-compare{padding:16px 0;text-align:center}
+#y-compare span:before{content:"";display:inline-block;width:25px;border-top:3px solid #62e3ff;vertical-align:middle;margin-inline-end:8px}
+#y-compare div+div span:before{border-color:#ff914f;border-top-style:dashed}
+#y-compare strong{display:block;color:#62e3ff;font-size:clamp(22px,3vw,36px);font-weight:550}
+#y-compare div+div strong{color:#ff914f}
+#y-message{text-align:center;border-bottom:1px solid var(--line);padding-bottom:14px}
+#y-chart{max-width:780px;margin:0 auto}
+#y-chart text{fill:#dae9f3;font-size:17px}
+.year summary{padding:14px 0;cursor:pointer;color:#c4dce9}
+.year details{border-bottom:1px solid var(--line)}
+.year td,.year th{padding:8px 3px;text-align:center}
+.year-question{padding:24px 0;outline-offset:3px}
+.year-question button{margin:4px}
+.year-question button.wrong{border-color:var(--orange)}
+#y-answer{margin:12px 0;line-height:1.7}
+@media(max-width:710px){
+.year h1{font-size:28px}
+.year{padding-top:6px}
+.year-scene svg{height:32vw}
+.year-scene b{display:block;font-size:12px;line-height:1.6;padding:0 6px}
+.year-presets{grid-template-columns:1fr 1fr}
+.year-scene{padding:4px 0 12px}
+.year-select{gap:12px}
+.year-select>label{width:43%}
+.year-select select{padding-inline:6px;font-size:14px}
+.year-select .year-row{gap:2px;font-size:12px;flex-wrap:wrap}
+.year-row,.year-presets button,#y-reverse,.year-test,.year table{font-size:13px}
+.year h2{font-size:17px}
+.year-question button{width:100%;margin:4px 0}
+#y-compare{font-size:14px}
+#y-compare strong{font-size:19px}
+#y-chart text{font-size:21px}
+}
+
+#y-chart text[text-anchor=end]{direction:ltr;unicode-bidi:isolate}
+.year-test,#y-reverse,.year-question button{padding-inline:14px}
+.year-link~button.primary{background:#102733;border:1px solid #27536a;color:var(--blue)}
+@media(max-width:710px){#y-reverse{padding-inline:7px}.year-scene b{text-wrap:balance}}

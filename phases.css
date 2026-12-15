@@ -1,0 +1,98 @@
+.phaseLink{width:100%;border:1px solid #30586d;color:var(--blue);margin:8px 0;font-size:14px}
+.phase-lab{width:min(1180px,92%);padding:16px 0 24px}
+.phase-head,.lab-heading,.phase-read,.transport,.phase-lab .score,.earth-view>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.phase-head .back{position:static}
+.try-phase,.phase-lab [data-p=run]{background:var(--blue);color:#06131e;padding:0 18px;font-weight:700;font-size:14px}
+.try-phase:hover,.phase-lab [data-p=run]:hover{background:#9ceaff;color:#06131e}
+.lab-heading{margin-block:10px 20px;align-items:baseline}
+.lab-heading span{font-size:13px;color:var(--muted)}
+.phase-lab h1{margin:0;font-size:clamp(34px,3.5vw,54px)}
+.phase-stage{display:grid;grid-template-columns:1.4fr 1fr;gap:3%;align-items:center}
+.space-view svg{width:100%;height:auto;display:block;stroke:none;fill:none;direction:ltr;overflow:visible}
+.space-view svg text{text-anchor:middle;font:550 15px 'Space Grotesk Variable','Noto Sans Arabic Variable',sans-serif;fill:#d9ecfa}
+.space-view .path{stroke:#496479;stroke-width:1.5}
+#sight{stroke:#7cbed4;stroke-width:1.5;stroke-dasharray:4 5}
+#sweep{stroke:var(--blue);stroke-width:2.6}
+.space-view{min-width:0;overflow:hidden}
+.earth-view{padding-inline-start:8%;border-inline-start:1px solid var(--line);min-width:0}
+.earth-view button{color:var(--muted);font-size:13px}
+#disk,.guess-image{display:block;width:min(27vh,245px);margin:6px auto 14px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px #456073}
+.phase-read h2{font-weight:500;letter-spacing:-.03em;margin:0;font-size:clamp(22px,2.3vw,32px)}
+.phase-read output{font-size:clamp(22px,2.3vw,32px);font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums}
+#why{min-height:48px;font-size:14px;margin-top:6px}
+.rail{border-block:1px solid var(--line);padding:12px 0;margin:15px 0}
+.transport{justify-content:center;gap:20px}
+.transport button:not([data-p=run]){color:#bdcfdc;font-size:14px}
+#age{min-width:175px;text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.phase-stop{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.phase-stop button{flex-direction:column;gap:7px;min-width:0;color:#b0c3d4;font-size:13px;padding:9px 2px;border:1px solid transparent}
+.phase-stop canvas{width:34px;outline:1px solid #405568;border-radius:50%}
+.phase-stop button[aria-pressed=true],.choices .right{color:var(--blue);background:#0d2632;border-color:#2c6c83}
+.phase-lab summary{color:var(--muted);font-size:14px;cursor:pointer;padding-block:10px}
+.phase-lab details p{max-width:76ch}
+.quiz-mode{max-width:880px}
+.score{margin-top:24px}
+.phase-lab progress{width:100%;height:7px;accent-color:var(--blue)}
+.quiz-mode h1{margin-block:28px;font-size:clamp(28px,3.4vw,44px)}
+.quiz-mode h1 b{color:var(--blue);margin-inline-start:16px}
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;margin-top:50px}
+.guess-image{width:min(100%,350px)}
+.guess>div:first-child{text-align:center}
+.choices,.review{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.choices button{border:1px solid #355265;min-height:68px;font-size:15px}
+.choices .wrong{color:#ff9767;border-color:var(--orange)}
+.guess [role=status]{margin-top:22px}
+.guess [role=status] strong{color:var(--blue);font-size:20px}
+.guess p{margin-block:12px;font-size:15px}
+.review{padding:0;margin:30px 0;gap:0 32px}
+.review li{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.review canvas{width:56px;border-radius:50%;outline:1px solid #365067}
+.review p{font-size:14px}
+[dir=rtl] .phase-read h2{letter-spacing:0}
+@media(max-width:950px){
+.phase-stop button{font-size:11px}
+.earth-view{padding-inline-start:5%}
+.phase-stage{grid-template-columns:1.15fr 1fr}
+#disk{width:min(24vw,235px)}
+.phase-read h2,.phase-read output{font-size:20px}
+#why{font-size:13px}
+}
+@media(max-width:700px){
+.phase-lab{padding:8px 0 16px}
+.phase-head button{font-size:13px}
+.try-phase{padding-inline:12px}
+.lab-heading{align-items:center;margin-block:12px;flex-wrap:wrap;gap:3px}
+.lab-heading span{font-size:11px}
+.phase-stage,.guess{display:block}
+.space-view{position:relative}
+.space-view small{position:absolute;inset-inline-start:0;top:0}
+.space-view svg{max-height:225px}
+.earth-view{padding:6px 0 0;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:36% 1fr;gap:0 14px;align-items:center}
+.earth-view>div:first-child{grid-column:1/-1}
+#disk{width:min(100%,144px);grid-row:2/4;align-self:start;margin:4px 0}
+.phase-read{display:block;align-self:end}
+.phase-read h2{font-size:21px}
+.phase-read output{font-size:23px}
+#why{align-self:start;font-size:12px;min-height:0;margin-top:3px;line-height:1.55}
+.transport{gap:3px;flex-wrap:wrap}
+.transport button:not([data-p=run]){font-size:12px;padding-inline:3px}
+#age{font-size:15px;min-width:0;order:-2;flex:1}
+.phase-lab [data-p=run]{order:-3;font-size:12px;padding:0 10px}
+.transport [data-p=reset]{display:none}
+.rail{margin:10px 0 0;padding-top:8px}
+.phase-stop{grid-template-columns:repeat(4,1fr);gap:3px}
+.phase-stop button{font-size:11px;gap:5px;padding:6px 0}
+.phase-stop canvas{width:26px}
+.phase-lab summary{font-size:12px}
+.guess{margin-top:15px}
+.guess-image{width:min(62vw,260px)}
+.quiz-mode h1{margin:14px 0}
+.score{margin-top:12px}
+.choices button{font-size:14px;min-height:52px}
+.review{display:block;margin:16px 0}.review li{padding:8px 0}.review canvas{width:42px}
+[dir=rtl] .phase-stop button{font-size:12px}
+}
+
+.space-view #moonTag{fill:var(--blue);paint-order:stroke;stroke:#061019;stroke-width:5px}
+@media(max-width:700px){.space-view svg text{font-size:18px}.space-view #moonTag{font-size:16px}}
+

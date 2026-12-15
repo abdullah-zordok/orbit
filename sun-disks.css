@@ -1,0 +1,76 @@
+.cj-links .disk-link,.disk-body{background:var(--blue);color:#051724}
+.disk-body{width:100%;margin-bottom:6px}
+.disks{width:min(990px,92%);padding-top:12px}
+.ds-top,.ds-zoom,.ds-pick,.ds-marks,.ds-level{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.disks h1{margin:6px 0;line-height:1.35}
+.disks h2{font-size:18px;font-weight:550;margin:8px 0}
+.disks button[data-disk]{border:1px solid #36546a;font-size:14px;padding-inline:14px;color:var(--blue)}
+.ds-pick{margin:14px 0}
+.ds-pick select{width:31%;margin-inline:auto;font-size:17px}
+.disks button[data-disk=swap]{font-size:24px;background:#102b38}
+.ds-scenes{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+.ds-scenes section{position:relative;min-width:0}
+.ds-scenes canvas{width:100%;max-width:400px;display:block;margin:auto;aspect-ratio:5/4;border:1px solid #213b4b;border-radius:5px;background:radial-gradient(ellipse,#112232,#040b10)}
+.ds-scenes strong{font-size:clamp(20px,2.1vw,30px);display:block;line-height:1.25}
+.ds-scenes small{color:#a8c0ce;font-size:14px}
+.ds-scenes span:not(:empty){position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:4px 10px;background:#07111c;color:#ffac6c;font-size:13px;white-space:nowrap;border-radius:4px}
+.ds-legend{font-size:14px;margin-top:14px;border-block:1px solid var(--line);padding-block:10px;color:#c0d6df}
+#ds-guide{color:var(--blue)}
+#ds-guide:before{content:"";display:inline-block;vertical-align:middle;width:16px;height:16px;border:1px dashed currentColor;border-radius:50%;margin-inline-end:6px}
+.ds-zoom{margin-block:10px}
+.ds-zoom label{display:flex;gap:12px;align-items:center}
+.ds-zoom b{width:56px;color:var(--blue)}
+#ds-range{flex:1;height:46px}
+.disks [data-disk=fit]{background:#123547}
+#ds-summary{font-size:16px;color:#d2e6f0;margin-block:12px;line-height:1.65}
+.ds-power,.disks details{border-top:1px solid var(--line);padding-block:14px}
+.ds-level{flex-wrap:wrap;font-size:15px;margin-block:16px;gap:8px}
+.ds-track{height:6px;background:linear-gradient(to right,#264350,#315c78);border-radius:4px;width:100%;position:relative}
+.ds-track i{position:absolute;width:13px;height:13px;top:50%;transform:translate(-50%,-50%);background:#ff8744;border:2px solid #fff;border-radius:50%}
+.ds-marks{position:relative;height:22px;color:#b4cddd;font-size:13px}
+.ds-marks span{position:absolute;transform:translateX(-50%)}
+.ds-marks span:first-child{left:0;transform:none}
+.ds-marks span:nth-child(2){left:25%}
+.ds-marks span:nth-child(3){left:50%}
+.ds-marks span:nth-child(4){left:75%;color:var(--blue)}
+.ds-marks span:last-child{right:0;transform:none}
+.disks summary{cursor:pointer;color:var(--blue)}
+.disks td,.disks th{text-align:start;padding:6px}
+.disks [aria-pressed=true]{background:#16455a}
+@media(max-width:800px){
+.cj-links{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 12px}
+.cj-links .disk-link{grid-column:1/-1}
+.cj-links button{margin:0}
+.ds-zoom{display:grid;grid-template-columns:1fr 1fr}
+.ds-zoom label{grid-column:1/-1;justify-content:space-between}
+#ds-range{grid-column:1/-1}
+}
+@media(max-width:710px){
+.disks{padding-top:5px}
+.disks h1{font-size:27px}
+.ds-scenes{gap:8px}
+.disks .ds-scenes h2{font-size:13px;line-height:1.5}
+.disks .ds-scenes small,.ds-legend{font-size:12px}
+.disks button[data-disk]{font-size:13px;padding:0 8px}
+.ds-pick select{font-size:15px;flex:1;min-width:0;padding-inline:6px}
+.ds-zoom{gap:4px 8px}
+.ds-zoom label,#ds-summary,.ds-level{font-size:14px}
+.ds-marks{font-size:12px}
+.disks table{font-size:13px}
+.ds-top .back{font-size:13px}
+.disks td,.disks th{padding:4px}
+}
+
+.ds-pick{scroll-margin-block-start:16px}
+.ds-inspect{display:flex;align-items:center;gap:12px;font-size:14px;color:#bbd4de}
+.ds-inspect span{line-height:1.5}
+.disks .ds-scenes small{font:inherit;font-size:14px;letter-spacing:normal;text-transform:none}
+.ds-track{background:linear-gradient(to right,transparent 74.7%,#63e3ff 74.7% 75.3%,transparent 75.3%),repeating-linear-gradient(90deg,#84a2b5 0 1px,transparent 1px 25%),#27475b}
+.ds-table button:focus-visible{outline-offset:0}
+@media(max-width:710px){
+ .ds-inspect{gap:8px;font-size:12px}
+ .ds-inspect button{flex:none}
+ .disks .ds-scenes small{font-size:12px}
+ .ds-legend{gap:6px}
+ .ds-legend span:last-child{flex:none}
+}

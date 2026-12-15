@@ -1,0 +1,54 @@
+.tr-open,.cj-links .tr-link{border:1px solid #3f839c;background:#123545;color:var(--blue);padding-inline:18px}
+.tr-lab{width:min(1000px,92%);padding:12px 0}
+.tr-lab h1{margin:6px 0;line-height:1.35}
+.tr-top,.tr-tools,.tr-contacts,.tr-value{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tr-lab button:not(.back){padding-inline:14px;border:1px solid #355367;font-size:14px}
+.tr-tools{margin:12px 0}
+.tr-tools button{flex:1}
+.tr-lab button[aria-pressed=true]{border-color:var(--blue);background:#163442;color:var(--blue)}
+.tr-lab button[data-tr=play]{color:#061321;background:var(--blue)}
+.tr-top button:last-child,.tr-top span,.tr-lab summary{color:var(--blue)}
+.tr-top label{font-size:15px}
+.tr-scale{text-align:center;color:#c7dbe9;font-size:14px}
+.tr-duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:14px 0;border-block:1px solid var(--line);margin:10px 0 16px}
+.tr-duo section{--series:var(--blue);text-align:center;min-width:0}
+.tr-duo section+section{--series:#ff914f}
+.tr-duo select{width:70%;font-size:16px}
+.tr-duo svg{width:100%;height:auto;display:block;max-width:360px;margin:auto;stroke:none;cursor:ew-resize;touch-action:pan-y}
+.tr-star{filter:drop-shadow(0 0 12px #ff811933)}
+.tr-line{stroke:var(--series)}
+.tr-fill,.tr-dot{fill:var(--series)}
+.tr-domain{font-size:13px;color:var(--muted)}
+.tr-value{margin:6px 0;justify-content:center;gap:14px;font-size:17px}
+.tr-value strong{font-size:24px;color:var(--series)}
+.tr-phase{font-size:14px;font-weight:500;color:#cfe1ee}
+.tr-contacts{justify-content:center;margin-top:6px}
+.tr-contacts button{width:42%}
+.tr-lab button:disabled{opacity:.5;cursor:default}
+.tr-lab input[type=range]{height:44px}
+.tr-lab details{border-top:1px solid var(--line);margin-top:12px}
+.tr-lab summary{cursor:pointer;padding:14px 0}
+#tr-warn{color:#ff9466}
+#tr-message{color:#e5f3fa}
+@media(max-width:850px){
+.cj-links:has(.tr-link){display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:10px}
+.cj-links:has(.tr-link) button{grid-column:auto;width:100%;margin:0;padding:0 5px}
+.tr-value{flex-direction:column;gap:0}
+}
+@media(max-width:710px){
+.tr-lab{padding-top:5px}
+.tr-lab h1{font-size:26px}
+.tr-lab button:not(.back),.tr-top .back{padding-inline:5px;font-size:13px}
+.tr-top,.tr-tools,.tr-contacts{gap:5px}
+.tr-tools{margin:8px 0}
+.tr-scale{font-size:12px}
+.tr-duo{gap:10px;padding:10px 0}
+.tr-duo select{width:100%;font-size:15px;padding-inline:6px}
+.tr-duo .tr-value strong{font-size:18px}
+.tr-value span,.tr-phase,.tr-top label,.tr-top span{font-size:13px}
+.tr-contacts button{width:50%}
+.tr-domain{font-size:11px}
+.tr-line{stroke-width:4}
+.tr-ring{stroke-width:3}
+.tr-lab .tr-tools button{line-height:1.4}
+}

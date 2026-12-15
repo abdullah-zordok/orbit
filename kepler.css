@@ -1,0 +1,47 @@
+.lab-experiments button[data-act="/equal-areas"]{grid-column:1/-1}
+.ka{width:min(1120px,92%);padding:14px 0 54px}
+.ka h1{margin:10px 0;line-height:1.4}
+.ka p{color:#bfd3df;line-height:1.7;margin:8px 0 14px}
+.ka-layout{display:grid;grid-template-columns:1.35fr 1fr;gap:36px;border-block:1px solid #28404f;padding:16px 0}
+.ka-layout section{min-width:0}
+.ka-row,.ka-buttons{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ka-row{font-size:15px;color:#c4d9e8}
+.ka-row b,.ka summary{color:var(--blue)}
+.ka-orbit{display:block;width:100%;height:auto;stroke:none;direction:ltr;background:radial-gradient(ellipse,#0d2534aa,transparent 70%)}
+.ka-orbit text{font-size:21px;fill:currentColor;text-anchor:middle;font-weight:600}
+.ka-near{color:#59e4ff}
+.ka-far{color:#ff9951}
+.ka-position{margin-bottom:14px}
+.ka-controls{align-self:center;background:#081924cf;border:1px solid #223e51;border-radius:18px;padding:24px}
+.ka input{width:100%;height:44px}
+.ka-buttons button{flex:1;min-height:44px;padding:4px 6px;border:1px solid #385b70}
+.ka-buttons [data-ka=play]{color:#001821;background:var(--blue);flex:1.45}
+.ka-controls .ka-buttons{margin:0 0 24px}
+.ka table{width:100%;margin:10px 0;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+.ka th,.ka td{text-align:end;padding:12px 3px;border-bottom:1px solid #294254;color:inherit}
+.ka th:first-child{text-align:start}
+.ka thead{font-size:14px;color:#b9ccda}
+.ka #ka-result{color:white;font-weight:600;margin-top:18px}
+.ka summary{padding:16px 0;cursor:pointer}
+.ka details bdi{display:block;text-align:center;color:var(--blue)}
+@media(max-width:860px){
+.ka-layout{grid-template-columns:1fr;gap:18px}
+.ka-orbit{max-width:550px;margin:auto}
+.ka-controls{padding:14px}
+}
+@media(max-width:520px){
+.ka h1{font-size:24px}
+.ka-row,.ka p,.ka-buttons button,.ka table{font-size:14px}
+.ka .back{padding:0}
+.ka-row{font-size:13px}
+.ka-layout{padding:8px 0}
+.ka-orbit text{font-size:24px}
+.ka-controls .ka-buttons{margin-bottom:14px}
+.ka th,.ka td{padding:9px 2px}
+}
+
+.ka-orbit text{paint-order:stroke;stroke:#07141e;stroke-width:7px;stroke-linejoin:round}
+.ka-jumps{margin:4px 0 12px;direction:ltr;flex-direction:row-reverse}
+.ka-jumps [data-ka=near]{color:#59e4ff;border-color:#236b80}
+.ka-jumps [data-ka=far]{color:#ff9951;border-color:#864c2a}
+.ka-orbit text[fill]{fill:#ffb046}

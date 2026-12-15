@@ -1,0 +1,51 @@
+.my-entry,.my-head,.my-key,.my-disks{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.my-entry button,.my-lab button[data-my=check],.my-answer button[data-act]{background:var(--blue);color:#05121c}
+.my-lab{width:min(1110px,92%);padding-bottom:60px}
+.my-lab h1{margin:10px 0;line-height:1.35}
+.my-head{font-size:15px;color:#bdd4e2}
+.my-head strong,.my-head b,.my-key,.my-answer strong{color:var(--blue)}
+.my-grid,.my-answer{display:grid;grid-template-columns:1.45fr 1fr;gap:30px;margin-top:18px;border-block:1px solid #2c495c;padding:22px 0}
+.my-read{background:#071923bb;padding:20px;border-radius:18px;min-width:0}
+.my-plot{width:100%;display:block;touch-action:pan-y;cursor:crosshair}
+.my-plot text{fill:#bbd3e0;font-size:18px}
+.my-key{justify-content:flex-start;font-size:14px;min-height:32px;margin-bottom:10px}
+.my-key span+span{color:#ff9958}
+.my-read input{height:44px;width:100%}
+.my-lab h2{font-size:22px;margin:0}
+.my-lab p{font-size:15px;line-height:1.7;color:#bed1dc;margin:10px 0}
+.my-lab button:not(.back){border:1px solid #386077;padding:6px 14px;font-size:15px;line-height:1.5;height:auto;min-height:44px}
+.my-options{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.my-options small{display:block;color:#bdd1de}
+.my-select>button,.my-answer button[data-act]{width:100%;margin-top:8px}
+.my-lab button[aria-pressed=true]{border-color:#ff9958;color:#ff9958;background:#322018}
+.my-lab button[data-my=check]:disabled{opacity:.5}
+.my-lab button[data-my=peak],.my-lab button[data-my=next]{color:var(--blue);background:#113745}
+.my-answer{grid-template-columns:1fr 1.4fr;align-items:center;scroll-margin:20px}
+.my-disks{flex-wrap:nowrap;justify-content:center;text-align:center}
+.my-disks figure{margin:0;max-width:210px;flex:1}
+.my-disks svg{width:100%}
+#my-loss{font-size:28px}
+@media(max-width:900px){
+.my-grid,.my-answer{grid-template-columns:1fr;gap:15px;padding:14px 0}
+.my-lab button:not(.back){font-size:14px;padding-inline:6px}
+.my-head,.my-key,.my-lab p,.my-disks{font-size:13px}
+.my-read{padding:12px}
+.my-lab h1{font-size:29px}
+.my-lab h2{font-size:19px}
+.my-plot text{font-size:21px}
+.my-entry{gap:4px;margin-bottom:12px}
+.my-entry button{width:100%}
+}
+
+.my-lab svg{height:auto;stroke:none}
+.my-options button{flex-direction:column;gap:0;min-width:0}
+.my-lab .my-options button{padding-inline:2px}
+.my-lab .my-options small{font-size:12px}
+.my-lab .my-gap{color:#ffab74;text-align:center;margin:6px 0}
+.my-head strong{unicode-bidi:isolate}
+.my-lab .my-plot text{font-variant-numeric:tabular-nums}
+.my-lab .my-answer button[data-act]{color:#011722}
+.my-lab .my-answer:focus{outline:1px solid #3295ac}
+.my-answer figure svg{display:block}
+.my-answer figcaption{font-size:14px}
+

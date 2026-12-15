@@ -1,0 +1,106 @@
+.logo img{display:block;transform:none;flex:none}
+.body-steps{display:none;gap:4px}
+.body-steps button{border:1px solid #355367;color:var(--blue)}
+[dir=rtl] .body-steps svg{transform:scaleX(-1)}
+.signalEntry{width:100%;border:1px solid #30647b;background:#0c1d27;color:var(--blue);font-size:15px;margin-top:4px}
+.signal-lab{width:min(1030px,92%);padding-block:18px}
+.signal-lab h1{margin:0;font-size:clamp(34px,4vw,56px)}
+.signal-picker,.signal-picker label,.signal-day,.signal-transport,.signal-status,.pin-row,.signal-transport label,.signal-choices{display:flex;align-items:center;gap:12px}
+.signal-picker{justify-content:center;border-block:1px solid var(--line);padding:12px 0;gap:26px}
+.signal-picker label,.signal-transport label{font-size:14px;color:var(--muted)}
+.signal-picker select,.signal-transport select{color:#f6fbff;font-size:16px}
+.signal-picker select{min-width:150px}
+.signal-picker .swap{font-size:25px;color:var(--blue);background:#102b39}
+.signal-stage{display:grid;grid-template-columns:30% 40% 30%;align-items:center;padding:18px 0 36px;position:relative;overflow:hidden}
+.endpoint{display:grid;place-items:center;width:60%;aspect-ratio:1;position:relative;justify-self:center}
+.endpoint img{position:absolute;max-width:none;width:240%;pointer-events:none}
+.endpoint b{position:absolute;top:calc(100% + 7px);font-size:16px;font-weight:550}
+.beams{position:relative;display:grid;gap:44px;direction:ltr}
+.beams>div{color:var(--blue);position:relative;border-top:2px solid currentColor}
+.beams .inbound{color:var(--orange);border-top-style:dashed}
+.beams i{position:absolute;top:-1px;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 0 6px #5bd7f525}
+.inbound i{box-shadow:0 0 0 6px #ff722f25}
+.beams span{position:absolute;right:-1px;top:-19px;font:32px/32px Arial}
+.inbound span{right:auto;left:-1px}
+.metrics{display:grid;grid-template-columns:1.2fr 1fr 1fr;border-block:1px solid var(--line);margin:16px 0;padding:18px 0}
+.metrics div{display:grid;gap:4px;text-align:center}
+.metrics div+div{border-inline-start:1px solid var(--line)}
+.metrics span,.signal-hint{color:#aec3d0;font-size:14px}
+.metrics strong{font-size:clamp(20px,2vw,29px);font-weight:550}
+.metrics div:nth-child(2) strong,.signal-status output,.s-answer h2{color:var(--blue)}
+.signal-status,.pin-row{justify-content:space-between}
+.signal-status{font-variant-numeric:tabular-nums}
+.signal-lab input[type=range]{height:44px}
+.signal-transport .primary{width:190px;height:46px}
+.signal-transport label{margin-inline-start:auto}
+.signal-transport button:not(.primary),.signal-day button,.pin-row button,.signal-choices button{border:1px solid #2c4757;font-size:14px;padding:0 16px}
+.signal-hint{margin-top:10px}
+.signal-day{border-block:1px solid var(--line);margin:16px 0 0;padding:12px 0}
+.signal-day b{margin-inline-end:auto;font-weight:550}
+.pin-row{padding:10px 0}
+.pin-row h2{font-size:22px;font-weight:500;margin:0}
+.pin-row p,.pinned p{font-size:14px}
+.pin-row button{flex:none;color:var(--blue)}
+.pinned td small{display:block;font-size:10px}
+.pinned p{margin:10px 0;color:var(--blue)}
+.signal-lab summary{color:var(--muted);cursor:pointer;padding-block:12px}
+.method p{max-width:82ch}
+.signal-choices{margin:25px 0}
+.signal-choices button{flex:1;min-height:60px;font-size:17px}
+.signal-choices button.right{border-color:var(--blue);color:var(--blue)}
+.signal-choices button.wrong{border-color:var(--orange);color:#ff935e}
+.s-answer button{margin-top:16px;max-width:280px}
+.signal-empty{color:#ff996a;padding:12px 0}
+@media(max-width:860px){
+ .body-name{display:flex;align-items:center;justify-content:space-between}
+ .body-steps{display:flex}
+ .clock .group button{font-size:14px;min-height:46px}
+ .clock small{font-size:12px;letter-spacing:.5px}
+ .clock strong{font-size:17px}
+ .label{color:#edf6ff;font-weight:600}
+ .strip button{font-size:14px}
+ .signal-transport{gap:8px}
+ .signal-transport button:not(.primary){padding-inline:8px}
+ .signal-transport .primary{width:150px}
+ .signal-lab{padding-top:8px}
+}
+@media(max-width:710px){
+ .logo img{width:34px;height:34px}
+ header .index{font-size:14px;max-width:116px}
+ .clock small,[dir=rtl] .clock small{font-size:12px}
+ .clock .labbtn{font-size:14px}
+ .clock{gap:8px}
+ .label,[dir=rtl] .label{font-size:13px;padding:0 3px;min-width:38px;text-shadow:0 1px 3px #000,0 -1px 4px #000}
+ .strip button{min-width:91px}
+ .lablinks{display:grid;grid-template-columns:1fr 1fr}
+ .signal-lab .phase-head button{font-size:13px;padding-inline:10px}
+ .signal-picker{gap:9px}
+ .signal-picker label{display:grid;flex:1;gap:4px;font-size:13px}
+ .signal-picker select{min-width:0;width:100%;padding-inline:9px;font-size:15px}
+ .signal-picker .swap{align-self:end}
+ .signal-stage{grid-template-columns:33% 34% 33%;min-height:172px;padding:28px 0 46px}
+ .endpoint{width:63%}
+ .endpoint b{font-size:14px;top:calc(100% + 12px)}
+ .beams{gap:28px}
+ .metrics{margin-top:0;grid-template-columns:1fr 1fr;gap:12px 0;padding:12px 0}
+ .metrics div:first-child{grid-column:1/-1}
+ .metrics div:nth-child(2){border:0}
+ .metrics strong{font-size:18px}
+ .metrics span{font-size:13px}
+ .signal-transport,.signal-day{flex-wrap:wrap;gap:7px}
+ .signal-day b{width:100%}
+ .signal-transport .primary{flex:1;min-width:112px}
+ .signal-transport label{width:100%;justify-content:space-between;margin:4px 0}
+ .signal-hint,.pin-row p,.method p{font-size:13px}
+ .signal-status{font-size:14px}
+ .signal-day button,.pin-row button{padding:0 9px;font-size:13px}
+ .signal-choices{display:grid;gap:8px}
+ .signal-choices button{min-height:48px}
+ .pinned table{font-size:12px;table-layout:fixed}
+ .pinned th:first-child{width:31%}
+ .pinned th:nth-child(2){width:18%}
+ .pinned td{padding-inline-end:4px;overflow-wrap:anywhere}
+}
+
+.endpoint img[data-planet="6"]{width:169%}
+[dir=rtl] .signal-stage .beams{transform:scaleX(-1)}
