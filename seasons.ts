@@ -1,3 +1,4 @@
+import {showResult} from './feedback.ts'
 import {shadowScreen} from './shadow.ts'
 import {daylight,declination,restoreYear,rad,tilt} from './daylight.ts'
 import {canvas,texture,sprite} from './art.ts'
@@ -89,18 +90,22 @@ export function seasonScreen(ar:boolean,shadow=false){
  <div class="year-top"><button class="back" data-act="/body/earth">${t('‹ Earth','› الأرض')}</button><button class="year-test">${t('Try the challenge →','جرّب التحدي ←')}</button></div>
  <h1>${t('Seasons & daylight','الفصول وطول النهار')}</h1>
  <p>${t('Slide through a model year to compare daylight. No local sunrise predictions.','حرّك مؤشر السنة لمقارنة طول النهار. النموذج تقريبي ولا يحدّد مواعيد الشروق.')}</p>
- <button data-act="/noon-shadow" class="noon-entry">${t('Explore noon shadows','استكشف ظلّ الظهر')}</button>
+
  <div class="year-scene" role="img">
  <section><div id="y-orbit"></div><b>${t('Orbit · fixed axial tilt 23.44°','المدار · ميل ثابت ٢٣٫٤٤°')}</b></section>
  <section><div id="y-earth"></div><b>${t('Sunlight from left · day and night','الضوء من اليسار · النهار والليل')}</b></section>
  </div>
+ <div id="y-compare" aria-live="polite"></div>
+ <div class="year-controls">
  <div class="year-presets">${names.map((n,i)=>`<button data-season="${i*90}">${n}</button>`).join('')}</div>
  <label class="year-row" for="y-angle">${t('Year from March equinox','السنة من اعتدال مارس')}<span id="y-turn"></span></label>
  <input dir="ltr" type="range" id="y-angle" min="0" max="360" value="${year.turn}">
  <div class="year-select"><label>${t('Sample location','موقع تجريبي')}<select id="y-city"><option value="">${t('Custom latitude','عرض مخصّص')}</option>${places.map((v,i)=>`<option value="${v}">${cities[i]}</option>`).join('')}</select></label>
  <div><label class="year-row" for="y-lat">${t('Latitude','خط العرض')}<span id="y-value"></span></label>
  <input dir="ltr" type="range" id="y-lat" min="-90" max="90" step="0.1" value="${year.lat}"></div></div>
- <div id="y-compare" aria-live="polite"></div><p id="y-message"></p>
+ </div>
+ <p id="y-message"></p>
+ <button data-act="/noon-shadow" class="noon-entry">${t('Explore noon shadows','استكشف ظلّ الظهر')}</button>
  <div class="year-row"><h2>${t('Daylight hours','ساعات النهار')}</h2><button id="y-reverse">${t('Switch hemispheres','بدّل نصفي الكرة')}</button></div>
  <div id="y-chart"></div>
  <details id="y-table"><summary>${t('Table · 12 points in the year','جدول · ١٢ موضعًا خلال السنة')}</summary><table></table></details>
@@ -109,7 +114,7 @@ export function seasonScreen(ar:boolean,shadow=false){
  <p>${t('We count the solar center above a flat horizon, without refraction. Latitudes are rounded samples. Points at the poles are omitted at equinox because the Sun lies on the horizon.','نحسب مدة بقاء مركز الشمس فوق أفق مستوٍ دون انكسار الضوء. خطوط عرض المدن تقريبية. نحذف نقطة الاعتدال عند القطب لأن الشمس تقع على الأفق.')}</p>
  <a href="https://spaceplace.nasa.gov/seasons/en/" target="_blank" rel="noopener">NASA ↗</a> · <a href="https://gml.noaa.gov/grad/solcalc/solareqns.PDF" target="_blank" rel="noopener">NOAA ↗</a></details>
  <section class="year-question" tabindex="-1"><h2>${t('Why is June daylight longer in London than at 51.5° S?','لماذا يطول نهار يونيو في لندن مقارنة بخط عرض ٥١٫٥° جنوبًا؟')}</h2>
- ${[t('Earth moves closer to the Sun','الأرض تقترب من الشمس'),t('The north tilts toward the Sun','يميل الشمال نحو الشمس'),t('Earth spins more slowly','يتباطأ دوران الأرض')].map((a,i)=>`<button data-reason="${i}">${a}</button>`).join('')}
+ ${[t('Earth moves closer to the Sun','الأرض تقترب من الشمس'),t('The north tilts toward the Sun','يميل الشمال نحو الشمس'),t('Earth spins more slowly','يتباطأ دوران الأرض')].map((a,i)=>`<button aria-pressed="false" data-reason="${i}">${a}</button>`).join('')}
  <div role="status" id="y-answer"></div></section><p role="status" id="y-storage"></p></article>`
  function attach(){
  const root=document.querySelector<HTMLElement>('.year')!
@@ -147,9 +152,8 @@ export function seasonScreen(ar:boolean,shadow=false){
  if(b.classList.contains('year-test')){get('.year-question').focus();get('.year-question').scrollIntoView({block:'center'})}
  if(b.dataset.reason){
  const ok=b.dataset.reason==='1'
- root.querySelectorAll('[data-reason]').forEach(el=>el.classList.remove('right','wrong'))
- b.classList.add(ok?'right':'wrong')
- get('#y-answer').textContent=(ok?t('Correct. ','صحيح. '):t('Try again. ','حاول مجددًا. '))+t('Both places share the same orbit and rotation. Tilt changes how much of each latitude circle is lit. In June London gets ','يشترك الموقعان في المدار وسرعة الدوران. يغيّر الميل الجزء المضاء من دائرة العرض. في يونيو يبلغ نهار لندن ')+duration(daylight(51.5,90))+t(' versus ',' مقابل ')+duration(daylight(-51.5,90))+'.'
+ const message=(ok?t('Correct. ','صحيح. '):t('Try again. ','حاول مجددًا. '))+t('Both places share the same orbit and rotation. Tilt changes how much of each latitude circle is lit. In June London gets ','يشترك الموقعان في المدار وسرعة الدوران. يغيّر الميل الجزء المضاء من دائرة العرض. في يونيو يبلغ نهار لندن ')+duration(daylight(51.5,90))+t(' versus ',' مقابل ')+duration(daylight(-51.5,90))+'.'
+ showResult(get('#y-answer'),b,ok,message)
  }
  }
  render()
