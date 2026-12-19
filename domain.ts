@@ -18,7 +18,7 @@ export const advance=(days:number,dt:number,speed:number)=>days+Math.min(.08,Mat
 export const angle=(i:number,days:number)=>[0,3.55,2.25,5.18,.85,3.26,.15,4.27,2.42][i]+(i?days/bodies[i].days*2*Math.PI:0)
 export function destination(path:string){
  const id=bodies.findIndex(b=>path==='/body/'+b.slug)
- return id>=0?{page:'body',id}:{page:['system','compare','tour','sources','lab','moons','moon-compare','discover','phases','phase-challenge','eclipses','eclipse-order','signal','signal-quiz','seasons','retrograde','solar-day','conjunction','sun-disks','transit','mystery','equal-areas','parallax','noon-shadow','predict','orbit-journal','year-challenge'].includes(path.slice(1))?path.slice(1):'missing',id:-1}
+ return id>=0?{page:'body',id}:{page:['system','compare','tour','sources','lab','moons','moon-compare','discover','phases','phase-challenge','eclipses','eclipse-order','signal','signal-quiz','seasons','retrograde','solar-day','conjunction','sun-disks','transit','mystery','equal-areas','parallax','noon-shadow','predict','orbit-journal','year-challenge','orbit-race'].includes(path.slice(1))?path.slice(1):'missing',id:-1}
 }
 
 export function journey(i:number,elapsed:number){

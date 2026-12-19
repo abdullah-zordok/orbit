@@ -2,15 +2,11 @@ import {showResult} from './feedback.ts'
 import '@fontsource-variable/space-grotesk/index.css'
 import '@fontsource-variable/noto-sans-arabic/index.css'
 import './style.css'
-import {parallaxScreen,resetParallax} from './parallax.ts'
-import {areaScreen,saveOrbit,resetOrbit} from './kepler.ts'
 import {mysteryScreen,resetMystery} from './mystery.ts'
 import {startTransit,transitScreen,resetTransit,saveTransit} from './transit.ts'
 import {diskScreen,resetDisks,startDisks,selectedDisks} from './sun-disks.ts'
 import {pairScreen,chooseComparison,resetView,saveView} from './conjunction.ts'
 import {solarScreen,saveSolar,resetSolar} from './solar-day.ts'
-import {retroScreen,resetRetro,saveRetro} from './retrograde.ts'
-import {seasonScreen,resetYear} from './seasons.ts'
 import {beginSignal,resetSignal,signalScreen} from './signal.ts'
 import {moons,readBook,questions,correct,phase,orbitRadius,satelliteSources} from './satellites.ts'
 import {portrait} from './lunar-art.ts'
@@ -31,9 +27,12 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let ar=false,high=true,motion=!reduced.matches,miles=false
 try{const p=JSON.parse(localStorage.getItem('orbit1')||'{}')
  if(p.v===1){ar=p.ar===true;high=p.high!==false;motion=motion&&p.motion!==false;miles=p.miles===true}}catch{}
-function isPrediction(){return ['predict','orbit-journal','year-challenge'].includes(page)}
+const isExperiment=()=>['predict','orbit-journal','year-challenge','orbit-race'].includes(page)
+const isTimeLab=()=>['parallax','equal-areas','retrograde','seasons','noon-shadow'].includes(page)
+let raceReference=0
+let resetRace:(()=>void)|undefined
 function save(){
- if(isPrediction()){
+ if(isExperiment()){
   try{localStorage.setItem('orbit1',JSON.stringify({v:1,ar,high,motion,miles}))}catch{}
   return
  }
@@ -62,7 +61,7 @@ function icon(k:string){return '<svg aria-hidden="true" class="'+k+'" viewBox="0
 function btn(key:string,text:string,cls='',label=''){return '<button data-act="'+key+'" class="'+cls+'" '+(label?'aria-label="'+label+'" title="'+label+'"':'')+'>'+text+'</button>'}
 function group(keys:string[],key:string,value:number){return '<div class="group">'+keys.map((s,i)=>btn(key+i,s,i===value?'active':'')).join('')+'</div>'}
 function header(){
- return '<header>'+btn('/system','<img src="/brand/inverse.svg" alt="" width="42" height="42">ORBIT','logo')+'<nav>'+['system','moons','compare','lab','tour','sources'].map((s,i)=>btn('/'+s,icon(s)+[l('System','المجموعة'),l('Moons','الأقمار'),l('Compare','المقارنة'),l('Time lab','الزمن'),l('Tour','الجولة'),l('Sources','المراجع')][i],s===page||s==='compare'&&(page==='solar-day'||page==='sun-disks'||page==='transit'||page==='mystery')||s==='lab'&&(isPrediction()||page.startsWith('signal')||page==='parallax'||page==='equal-areas'||page==='seasons'||page==='noon-shadow'||page==='retrograde'||page==='conjunction')||s==='moons'&&['moon-compare','discover','phases','phase-challenge','eclipses','eclipse-order'].includes(page)||s==='system'&&page==='body'?'current':'')).join('')+'</nav><div>'+picker()+btn('lang',l('عربي','EN'),'language')+btn('settings',icon('settings'),'',l('Settings','الإعدادات'))+'</div></header>'
+ return '<header>'+btn('/system','<img src="/brand/inverse.svg" alt="" width="42" height="42">ORBIT','logo')+'<nav>'+['system','moons','compare','lab','tour','sources'].map((s,i)=>btn('/'+s,icon(s)+[l('System','المجموعة'),l('Moons','الأقمار'),l('Compare','المقارنة'),l('Time lab','الزمن'),l('Tour','الجولة'),l('Sources','المراجع')][i],s===page||s==='compare'&&(page==='solar-day'||page==='sun-disks'||page==='transit'||page==='mystery')||s==='lab'&&(isExperiment()||page.startsWith('signal')||isTimeLab()||page==='conjunction')||s==='moons'&&['moon-compare','discover','phases','phase-challenge','eclipses','eclipse-order'].includes(page)||s==='system'&&page==='body'?'current':'')).join('')+'</nav><div>'+picker()+btn('lang',l('عربي','EN'),'language')+btn('settings',icon('settings'),'',l('Settings','الإعدادات'))+'</div></header>'
 }
 let plainSaturn:string|undefined
 function thumb(i:number,plain=false){return '<img alt="" src="'+(plain&&i===6?(plainSaturn??=sprite(6,360,0,false).toDataURL()):thumbnailUrl(i))+'">'}
@@ -250,11 +249,9 @@ function sources(){
 function render(fly=false){
  wake()
  app.dataset.motion=motion?'on':'off'
- if(page==='equal-areas')saveOrbit()
  if(page==='transit')saveTransit()
  if(page==='conjunction')saveView()
  if(page==='solar-day')saveSolar()
- if(page==='retrograde')saveRetro()
  if(phaseFrame){pausePhase();phaseFrame=undefined}
  frameTick=undefined;version++;travel?.cancel();travel=undefined;dispose();dispose=frame=()=>{}
  const route=destination(location.pathname);page=route.page
@@ -266,25 +263,42 @@ function render(fly=false){
  if(id>4)inner=false
  document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr'
  document.title='ORBIT · '+(page==='body'?name(id):page)
- if(isPrediction()){
+ if(isExperiment()||isTimeLab()){
   const token=version
+  const reference=raceReference
+  raceReference=0
   app.innerHTML=header()+'<article class="pr" aria-busy="true">'+l('Loading…','جارٍ التحميل…')+'</article>'
   const root=$('.pr')
   $<HTMLSelectElement>('.index').onchange=e=>{const val=(e.target as HTMLSelectElement).value;if(val!=='')go('/body/'+B[Number(val)].slug)}
-  import('./prediction.ts').then(({mount})=>{
+  async function load(){
+   if(isTimeLab()){
+    const {openLab}=await import('./time-labs.ts')
+    if(token!==version)return
+    const {view,close}=openLab(page,ar,motion)
+    app.innerHTML=header()+view.html
+    phaseFrame=view.attach()
+    dispose=close
+    $<HTMLSelectElement>('.index').onchange=e=>{const val=(e.target as HTMLSelectElement).value;if(val!=='')go('/body/'+B[Number(val)].slug)}
+    wake()
+    return
+   }
+   const module=page==='orbit-race'?await import('./orbit-race.ts'):await import('./prediction.ts')
    if(token!==version)return
    root.removeAttribute('aria-busy')
-   const view=mount({ar,motion:motion&&!reduced.matches,id,page,root,thumb,go})
+   if('resetRace' in module)resetRace=module.resetRace
+   const view=module.mount({ar,motion:motion&&!reduced.matches,id,page,root,thumb,go,reference})
    frameTick=view.tick
    dispose=view.close
-  }).catch(()=>{
+  }
+  load().catch(()=>{
+   if(token!==version)return
    root.removeAttribute('aria-busy')
    root.innerHTML=l('Unable to open experiment.','تعذر فتح التجربة.')+btn('/lab',l('Time lab','مختبر الزمن'))
   })
   return
  }
- if(['phases','phase-challenge','eclipses','eclipse-order','signal','signal-quiz','seasons','retrograde','solar-day','conjunction','sun-disks','transit','mystery','equal-areas','parallax','noon-shadow'].includes(page)){
- const view=page==='parallax'?parallaxScreen(ar):page==='equal-areas'?areaScreen(ar,motion):page==='mystery'?mysteryScreen(ar):page==='transit'?transitScreen(ar,motion):page==='sun-disks'?diskScreen(ar):page==='conjunction'?pairScreen(ar,motion,miles,days):page==='solar-day'?solarScreen(ar,motion):page==='retrograde'?retroScreen(ar,motion):page==='seasons'||page==='noon-shadow'?seasonScreen(ar,page==='noon-shadow'):page.startsWith('signal')?signalScreen(ar,page==='signal-quiz',motion,miles,days):page.startsWith('eclipse')?eclipseScreen(ar,page==='eclipse-order'):phaseScreen(ar,page==='phase-challenge',wake)
+ if(['phases','phase-challenge','eclipses','eclipse-order','signal','signal-quiz','solar-day','conjunction','sun-disks','transit','mystery'].includes(page)){
+ const view=page==='mystery'?mysteryScreen(ar):page==='transit'?transitScreen(ar,motion):page==='sun-disks'?diskScreen(ar):page==='conjunction'?pairScreen(ar,motion,miles,days):page==='solar-day'?solarScreen(ar,motion):page.startsWith('signal')?signalScreen(ar,page==='signal-quiz',motion,miles,days):page.startsWith('eclipse')?eclipseScreen(ar,page==='eclipse-order'):phaseScreen(ar,page==='phase-challenge',wake)
  app.innerHTML=header()+view.html
  phaseFrame=view.attach()
  $<HTMLSelectElement>('.index').onchange=e=>{const val=(e.target as HTMLSelectElement).value;if(val!=='')go('/body/'+B[Number(val)].slug)}
@@ -312,7 +326,8 @@ function go(path:string,push=true,earth=false,satellite=-1){
  if(satellite>=0)book.selected=satellite
  if(path==='/moons'&&page==='body'&&[3,5].includes(id)&&moons[book.selected].host!==id)book.selected=id===3?0:2
  if(path==='/eclipses'&&page==='phases')setEclipseAngle(phaseTurn())
- if(path==='/predict'&&!isPrediction())save()
+ if(path==='/orbit-race'&&page==='lab')raceReference=id
+ if((path==='/predict'||path==='/orbit-race')&&!isExperiment())save()
  if(path==='/lab'){if(page!=='lab')speed=0;answer=0}
  if(earth)other=3
  if(path==='/transit'&&page==='compare')startTransit(id,other)
@@ -333,7 +348,7 @@ function settings(){
  dialog.innerHTML=btn('close',icon('close'),'',l('Close','إغلاق'))+'<h2>'+l('Settings','الإعدادات')+'</h2>'+[[l('High quality · 3D','جودة عالية · ثلاثي الأبعاد'),high],[l('Motion','الحركة'),motion],[l('Ambient sound','صوت محيطي'),sound]].map(([k,v],i)=>'<label>'+k+'<input type="checkbox" '+(v?'checked':'')+' data-act="setting'+i+'"></label>').join('')+btn('reset',l('Reset demo','إعادة ضبط التجربة'),'secondary')
  dialog.showModal()
 }
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const el=(e.target as Element).closest<HTMLElement>('[data-act]'),a=el?.dataset.act
  if(!a)return
  const n=Number(a.slice(-1))
@@ -378,7 +393,22 @@ document.addEventListener('click',e=>{
  if(a==='setting0')high=!high
  if(a==='setting1'){motion=!motion;speed=motion?last:0}
  if(a==='setting2')return toggleSound()
- if(a==='reset'){resetParallax();resetOrbit();resetMystery();resetTransit();resetDisks();resetView();resetSolar();resetRetro();resetYear();resetSignal();resetEclipse();resetPhases();book=readBook('');choice=-1;factor=1;origin=answer=0;precise=inner=false;progress=1000;dialog.close();if(sound)toggleSound();ar=miles=false;motion=!reduced.matches;high=true;last=.25;speed=motion?last:0;days=step=mode=0;id=6;other=3;save();return go('/system')}
+ if(a==='reset'){
+ // Load the original reset handlers before touching any saved data.
+ const button=el as HTMLButtonElement
+ button.disabled=true
+ try{
+  const labs=await import('./time-labs.ts')
+  if(!button.isConnected||!dialog.open)return
+  labs.resetLabs()
+ }catch{
+  button.disabled=false
+  button.textContent=l('Reset unavailable · retry','تعذّر الضبط · أعد المحاولة')
+  return
+ }
+ if(resetRace)resetRace()
+ else try{localStorage.removeItem('orbit-race-v1')}catch{}
+ resetMystery();resetTransit();resetDisks();resetView();resetSolar();resetSignal();resetEclipse();resetPhases();book=readBook('');choice=-1;factor=1;origin=answer=0;precise=inner=false;progress=1000;dialog.close();if(sound)toggleSound();ar=miles=false;motion=!reduced.matches;high=true;last=.25;speed=motion?last:0;days=step=mode=0;id=6;other=3;save();return go('/system')}
  if(a==='tip'){
  tip=!tip
  if(page==='body'){
@@ -461,9 +491,9 @@ function tick(now:number){
  if(previous&&now-previous<(high?32:49)){wake();return}
  const dt=previous?Math.min(.08,(now-previous)/1000):0
  let keepGoing:boolean|void=false
- if(isPrediction())keepGoing=frameTick?.(dt)
- else if(phaseFrame)keepGoing=phaseFrame(dt)
- else if(page!=='seasons'&&page!=='noon-shadow'&&page!=='mystery'&&page!=='parallax'){
+ if(isExperiment())keepGoing=frameTick?.(dt)
+ else if(phaseFrame||isTimeLab())keepGoing=phaseFrame?.(dt)
+ else if(page!=='mystery'){
   days=advance(days,dt,speed)
   draw()
   keepGoing=!!speed
@@ -512,7 +542,7 @@ function attachRuler(){
 }
 function lab(){
  const options=B.slice(1).map((b,j)=>'<option '+(id===j+1?'selected':'')+' value="'+(j+1)+'">'+name(j+1)+'</option>').join('')
- return '<article class="lab">'+back()+'<div class="heading"><h1>'+l('Time lab','مختبر الزمن')+'</h1><select id="target" aria-label="'+l('Reference orbit','المدار المرجعي')+'">'+options+'</select></div><p>'+l('Simulated circular orbits · drag to move time for all eight planets.','مدارات دائرية محاكية · اسحب لتغيير الزمن للكواكب الثمانية.')+'</p>'+btn('/predict',l('Predict a year','توقّع قبل القياس'),'pr-entry')+'<div class="orbit-controls"><div class="labtop"><div class="time-readout"><output id="elapsed" aria-live="off"></output><span role="status" id="lab-origin"></span></div>'+btn('jump',l('+ One orbit','أضف دورة'),'primary')+btn('zero',l('Set start','حدّد البداية'))+'</div><input type="range" dir="ltr" id="scrub" min="0" step="any" aria-label="'+l('Elapsed Earth days','الأيام الأرضية المنقضية')+'"><p class="legend">'+l('Arc = current lap · distance includes completed laps','القوس للدورة الحالية · المسافة تشمل كل الدورات')+'</p></div><div class="traces">'+B.slice(1).map((b,j)=>'<div class="trace '+(j+1===id?'target':'')+'"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="19" pathLength="1" stroke="'+b.color+'"/></svg>'+thumb(j+1)+'<div><b>'+name(j+1)+'</b><span></span></div><output></output></div>').join('')+'</div><div class="quiz"><p>'+l('In the same time, which planet completes more orbits?','أي الكوكبين يكمل عددًا أكبر من الدورات في المدة نفسها؟')+'</p>'+[id,id===3?6:3].map(i=>btn('answer'+i,name(i))).join('')+'<output aria-live="polite" id="explain"></output></div><div class="lablinks">'+btn('/system',l('See positions','شاهد المواقع'))+btn('earth',l('Compare with Earth','قارن بالأرض'))+btn('/tour',l('Resume tour','استكمل الجولة'))+'</div><div class="lab-experiments">'+btn('/parallax',l('Parallax','اختلاف المنظر'))+btn('/equal-areas',l('Equal areas','المساحات المتساوية'))+btn('/conjunction',l('Conjunction','الاقتران'))+btn('/retrograde',l('Mars in reverse','تراجع المريخ')+icon('arrow'))+btn('/seasons',l('Seasons','الفصول'))+btn('/signal',l('Light signal','إشارة ضوئية'))+'</div></article>'
+ return '<article class="lab">'+back()+'<div class="heading"><h1>'+l('Time lab','مختبر الزمن')+'</h1><select id="target" aria-label="'+l('Reference orbit','المدار المرجعي')+'">'+options+'</select></div><p>'+l('Simulated circular orbits · drag to move time for all eight planets.','مدارات دائرية محاكية · اسحب لتغيير الزمن للكواكب الثمانية.')+'</p>'+'<div class="lab-launch">'+btn('/orbit-race',l('Orbit race','سباق المدارات')+icon('arrow'),'pr-entry')+btn('/predict',l('Predict a year','توقّع قبل القياس'),'pr-entry')+'</div><div class="orbit-controls"><div class="labtop"><div class="time-readout"><output id="elapsed" aria-live="off"></output><span role="status" id="lab-origin"></span></div>'+btn('jump',l('+ One orbit','أضف دورة'),'primary')+btn('zero',l('Set start','حدّد البداية'))+'</div><input type="range" dir="ltr" id="scrub" min="0" step="any" aria-label="'+l('Elapsed Earth days','الأيام الأرضية المنقضية')+'"><p class="legend">'+l('Arc = current lap · distance includes completed laps','القوس للدورة الحالية · المسافة تشمل كل الدورات')+'</p></div><div class="traces">'+B.slice(1).map((b,j)=>'<div class="trace '+(j+1===id?'target':'')+'"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><circle class="arc" cx="24" cy="24" r="19" pathLength="1" stroke="'+b.color+'"/></svg>'+thumb(j+1)+'<div><b>'+name(j+1)+'</b><span></span></div><output></output></div>').join('')+'</div><div class="quiz"><p>'+l('In the same time, which planet completes more orbits?','أي الكوكبين يكمل عددًا أكبر من الدورات في المدة نفسها؟')+'</p>'+[id,id===3?6:3].map(i=>btn('answer'+i,name(i))).join('')+'<output aria-live="polite" id="explain"></output></div><div class="lablinks">'+btn('/system',l('See positions','شاهد المواقع'))+btn('earth',l('Compare with Earth','قارن بالأرض'))+btn('/tour',l('Resume tour','استكمل الجولة'))+'</div><div class="lab-experiments">'+btn('/parallax',l('Parallax','اختلاف المنظر'))+btn('/equal-areas',l('Equal areas','المساحات المتساوية'))+btn('/conjunction',l('Conjunction','الاقتران'))+btn('/retrograde',l('Mars in reverse','تراجع المريخ')+icon('arrow'))+btn('/seasons',l('Seasons','الفصول'))+btn('/signal',l('Light signal','إشارة ضوئية'))+'</div></article>'
 }
 function attachLab(){
  const slider=$<HTMLInputElement>('#scrub'),period=B[id].days

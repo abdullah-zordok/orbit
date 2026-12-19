@@ -272,7 +272,14 @@ header nav .current{font-weight:700}
 .lab .quiz p{margin:0}
 .lab .quiz output:empty{margin:0}
 .lab .lablinks{border:0;margin-block:4px}
-.lab .lab-experiments{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
+.lab .lab-experiments{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px;align-items:center;gap:8px}
+.lab-experiments button{border:1px solid #345564;color:var(--blue);padding-inline:14px;font-size:14px}
+.lab-experiments button:first-child{background:#102d3b}
+@media(max-width:710px){
+ .lab-experiments button{font-size:13px;padding-inline:3px;gap:4px}
+ .lab-experiments svg{display:none}
+ .lab .labtop output{min-width:100%}
+}
 .lab .lab-experiments button{background:#0a1823e6}
 .year #y-compare{border-block:1px solid var(--line);background:#0a1823e6;padding:12px 0}
 .year .year-select{padding:12px 0 0;border-bottom:0}
@@ -434,3 +441,9 @@ footer .strip button:active,.body .tools button:active{background:#25485a}
 @media(min-width:861px){
  main:has(.profile) .object:not(.saturn){width:min(162cqw,215cqh)}
 }
+
+.lab-launch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.lab .lab-launch .pr-entry{border:1px solid #365563;color:var(--blue);padding:6px 12px;margin:0;font-size:14px}
+.lab .lab-launch [data-act="/orbit-race"]{background:#133445;border-color:#4186a2}
+[dir=rtl] .lab-launch .arrow{transform:scaleX(-1)}
+@media(max-width:450px){.lab .lab-launch .pr-entry{flex:1;padding-inline:4px}}

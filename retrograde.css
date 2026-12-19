@@ -1,8 +1,5 @@
-.lab-experiments,.r-top,.r-key,.r-compass,.r-read,.r-buttons,.r-playback,.r-presets,.r-test>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.lab-experiments{margin-top:12px}
-.lab-experiments button,.r-buttons button,.r-top button:last-child,.r-test button{border:1px solid #345564;padding-inline:14px;font-size:14px}
-.lab-experiments button{flex:1;color:var(--blue)}
-.lab-experiments button:first-child{background:#102d3b}
+.r-top,.r-key,.r-compass,.r-read,.r-buttons,.r-playback,.r-presets,.r-test>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.r-buttons button,.r-top button:last-child,.r-test button{border:1px solid #345564;padding-inline:14px;font-size:14px}
 .retro{width:min(1080px,92%);padding-top:12px}
 .retro h1{margin:6px 0;font-size:clamp(29px,3.4vw,46px);line-height:1.4}
 .retro h2{font-size:18px;font-weight:550;margin:10px 0}
@@ -41,11 +38,6 @@
 .r-key{gap:10px}
 }
 @media(max-width:710px){
-.lab-experiments button{font-size:13px;padding-inline:3px;gap:4px}
-.lab-experiments button:first-child{flex:1.4}
-.lab-experiments svg{display:none}
-.lab .lablinks{grid-template-columns:repeat(3,1fr)}
-.lab .labtop output{min-width:100%}
 .retro{padding-top:5px}
 .retro h1{font-size:24px}
 .r-pair{display:block;padding:0;margin:8px 0}

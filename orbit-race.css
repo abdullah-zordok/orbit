@@ -1,0 +1,73 @@
+.race{width:min(1160px,92%);padding:12px 0 36px;font-variant-numeric:tabular-nums}
+.race .race-back{padding:0;color:var(--blue)}
+.race h1{margin:6px 0 20px;line-height:1.35}
+.race-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr);align-items:center;gap:4%}
+.race-sky{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;background:radial-gradient(ellipse,#0f263a80,transparent 70%)}
+.race-sky>svg{position:absolute;inset:0;width:100%;height:100%;fill:#acceeb;stroke:none;z-index:-1}
+.race-lane{--ink:var(--blue);min-width:0}
+.race-lane+.race-lane{--ink:#ff995e;border-inline-start:1px solid var(--line)}
+.race select{border:1px solid #405868;padding:4px 12px;color:var(--ink);font-size:18px;width:min(94%,170px)}
+.race-track{position:relative;aspect-ratio:1;direction:ltr;margin:6px auto;color:var(--ink);width:min(100%,340px)}
+.race-track svg{width:100%;height:100%;stroke-width:1.3;stroke-linecap:butt}
+.race-track svg circle:nth-child(2){stroke-linecap:round}
+.race-arc{stroke-width:4}
+.race-track div{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.race-track img{width:100%;display:block}
+.race-sun{width:56%;top:50%;left:50%;filter:drop-shadow(0 0 16px #ff58094d)}
+.race-dot{width:35%}
+.race-count{font-size:16px}
+.race-count strong{font-size:32px;color:var(--ink);vertical-align:middle;margin-inline-start:4px}
+.race-part,.race-note,.race-bottom span,.race-time{font-size:14px;color:#b7ccdc}
+.race .race-note{max-width:78ch;line-height:1.75;margin:30px 0 0}
+.race-console{background:#0a141ce0;border:1px solid #273e4c;padding:24px;border-radius:16px;min-width:0}
+.race-console label,.race-console legend{font-size:17px;font-weight:600;line-height:1.5}
+.race-console input{width:100%;height:46px;margin:8px 0 0;border-radius:7px;border:1px solid #446072;padding:0 12px;background:#050d14;color:inherit;font:inherit;font-size:20px}
+[dir=rtl] .race-console input{text-align:right}
+.race-console fieldset{padding:0;margin:20px 0;border:0;min-width:0}
+.race-console legend{padding:0;margin-bottom:10px}
+.race-picks,.race-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.race-actions{grid-template-columns:1.4fr 1fr 1fr}
+.race-console button{border:1px solid #345264;font-size:15px;height:auto;padding:5px 4px;line-height:1.4}
+.race-console [aria-pressed=true]{border-color:var(--blue);background:#123344;color:var(--blue)}
+.race :disabled{cursor:default;opacity:.86}
+.race .race-lane select:disabled{opacity:1}
+.race-time bdi,#race-result bdi{display:inline-flex;gap:6px;font-weight:500}
+.race-time b{font-weight:inherit}
+#race-result>div{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#race-result small{display:block;color:#c2d7e6;margin-block:4px}
+#race-result b{color:var(--blue)}
+#race-result{scroll-margin-block:12px;font-size:14px}
+.race-console button[aria-pressed=true]:disabled{opacity:1}
+.race-console .primary:disabled{background:#1b3442;color:#c5dcea}
+.race-time,.race-bottom{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.race-time bdi{direction:ltr;color:#fff}
+.race progress{display:block;width:100%;height:7px;margin:10px 0 18px;accent-color:var(--blue)}
+.race-bottom{margin-top:8px}
+.race #race-reset{border:none;color:var(--blue)}
+#race-warning,#race-error{display:block;color:#ffb28a;font-size:14px}
+#race-result:not(:empty){margin-top:15px;padding:12px;border-inline-start:3px solid var(--blue);background:#0d2634;line-height:1.65}
+@media(max-width:900px){
+ .race{max-width:660px;padding-top:4px}
+ .race-layout{grid-template-columns:100%;gap:20px}
+ .race-track{max-width:232px}
+ .race-console{padding:16px}
+ .race-console fieldset{margin:12px 0}
+}
+@media(max-width:540px){
+ .race h1{margin:0 0 12px;font-size:28px}
+ .race select{font-size:16px;padding:0 6px;width:89%}
+ .race-count,.race-part,.race-bottom span{font-size:13px}
+ .race-count strong{font-size:24px}
+ .race-layout{gap:14px}
+ .race-console{padding:12px 10px 6px}
+ .race-console label,.race-console legend{font-size:15px}
+ .race-console input{width:42%;margin:0;float:inline-end;font-size:16px;height:44px}
+ .race-console label{display:inline-flex;width:57%;min-height:44px;align-items:center}
+ .race-console fieldset{clear:both}
+ .race-console button{font-size:14px}
+ .race-console progress{margin:5px 0 12px}
+ .race .race-note{margin-top:14px}
+ .race-track{margin:4px 0}
+ .race-bottom{margin:0}
+ #race-result:not(:empty){padding:9px}
+}
