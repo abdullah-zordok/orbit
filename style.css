@@ -18,6 +18,15 @@ nav button,.language,.back,.secondary{color:var(--muted);font-size:14px}
 nav button{height:100%;border-radius:0;border-bottom:2px solid transparent}
 .current{color:var(--blue);border-color:currentColor}
 .language{margin-inline-end:14px}
+/* One Arabic button should not download the full Arabic font on the English map. */
+html[lang=en] .language{font-family:system-ui,sans-serif;font-size:16px}
+@media(max-width:860px){
+ #sky{touch-action:pan-y pinch-zoom}
+ .map+aside .body-steps{gap:8px}
+ .map+aside .body-steps button{min-width:49px;min-height:48px;background:#0c2230;touch-action:manipulation}
+ .map+aside .body-steps button:active{background:#214557}
+ .map+aside .body-name h1{font-size:clamp(30px,9.6vw,42px)}
+}
 main{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,23vw,390px);padding:0 4% 0 1%;gap:2%;flex:1;min-height:550px;position:relative}
 [dir=rtl] main{padding:0 1% 0 4%}
 main,article{isolation:isolate}
@@ -55,7 +64,9 @@ footer{background:#070d12;border-top:1px solid var(--line);padding:0 4%}
 .model{margin-inline-start:auto;color:var(--muted);font-size:13px}
 .strip{border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:thin;scrollbar-color:#344651 transparent;gap:8px;padding:14px 0 18px}
 .strip button{flex:1;min-width:92px;flex-direction:column;height:92px;font-size:13px;color:#c5d1db;gap:0;border:1px solid transparent}
-.strip img{width:100px;height:100px;margin:-22px 0;pointer-events:none}
+.strip :is(img,.tile){width:100px;height:100px;margin:-22px 0;pointer-events:none}
+.strip .tile{overflow:hidden;position:relative;display:block}
+footer .strip .tile img{position:absolute;max-width:none;height:auto;margin:0}
 .strip .chosen{border-color:#397088;background:#0d222e;color:var(--blue)}
 .strip button:focus-visible{outline-offset:-3px}
 .scene{position:absolute;inset:65px 0 86px;display:grid;place-items:center;overflow:hidden;cursor:grab;touch-action:pan-y;container-type:size}
@@ -108,7 +119,7 @@ nav button{font-size:12px;padding:0 5px}nav svg{display:none}
 .modes,.modes .group{width:100%;text-align:center}.group button{flex:1}
 .clock .group{order:4;width:100%}.clock>button:last-of-type{margin-inline-start:auto}
 .heading{flex-wrap:wrap}.result{font-size:13px}.result strong{font-size:18px}
-.strip img{width:83px;height:83px;margin:-17px 0}
+.strip :is(img,.tile){width:83px;height:83px;margin:-17px 0}
 article p{font-size:14px}.note{font-size:13px}.map{height:365px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -363,7 +374,7 @@ footer .strip button:active,.body .tools button:active{background:#25485a}
 @media(max-width:860px){
  #app header{height:auto;min-height:106px;row-gap:5px}
  footer .strip button{min-height:88px;height:auto;padding-block:6px}
- footer .strip img{margin:-16px 0;max-width:100%;object-fit:contain}
+ footer .strip :is(img,.tile){margin:-16px 0;max-width:100%;object-fit:contain}
 }
 @media(max-width:600px){
  footer .strip{gap:6px}
@@ -442,8 +453,19 @@ footer .strip button:active,.body .tools button:active{background:#25485a}
  main:has(.profile) .object:not(.saturn){width:min(162cqw,215cqh)}
 }
 
+.phaseLink{width:100%;border:1px solid #30586d;color:var(--blue);margin:8px 0;font-size:14px}
+.lab-heading{display:flex;justify-content:space-between;gap:10px;margin-block:10px 20px;align-items:baseline}
+.lab-heading span{font-size:13px;color:var(--muted)}
+@media(max-width:700px){
+ .lab-heading{align-items:center;margin-block:12px;flex-wrap:wrap;gap:3px}
+ .lab-heading span{font-size:11px}
+}
 .lab-launch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .lab .lab-launch .pr-entry{border:1px solid #365563;color:var(--blue);padding:6px 12px;margin:0;font-size:14px}
 .lab .lab-launch [data-act="/orbit-race"]{background:#133445;border-color:#4186a2}
 [dir=rtl] .lab-launch .arrow{transform:scaleX(-1)}
-@media(max-width:450px){.lab .lab-launch .pr-entry{flex:1;padding-inline:4px}}
+@media(max-width:540px){
+ .lab-launch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .lab .lab-launch .pr-entry{font-size:13px;padding-inline:4px;line-height:1.4}
+ .lab-launch svg{display:none}
+}

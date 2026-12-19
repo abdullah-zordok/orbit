@@ -9,6 +9,12 @@ Surface shading, bands, rings, stars and interface icons are original procedural
 Numeric data checked 2026-12-12. Planet mean radii and sidereal rotation from https://ssd.jpl.nasa.gov/planets/phys_par.html . Rounded distances, orbital periods and axial tilts from https://nssdc.gsfc.nasa.gov/planetary/factsheet/ . Sun radius, tilt and rotation (609.12 hours divided by 24) from https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html . Diameter = 2 × volumetric mean radius.
 
 
+## Gravity and map thumbnails
+
+The gravity lab uses the equatorial gravity column in [JPL Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) for Mercury, Venus, Earth and Mars (3.70, 8.87, 9.80 and 3.71 m/s² respectively). These are local constants. The vertical jump is a simulation with constant acceleration, no atmosphere, rotation or bounce.
+
+`public/orbit-map-v1.webp` is a local WebP sheet generated from the nine existing ORBIT procedural sprites in catalog order, including the same Natural Earth mask. It preserves the original dimensions of the Sun (460 px square) and eight planets (268 px square, four per row). Only the thumbnail artwork is compressed. The app still generates the original artwork directly if the sheet is unavailable at first draw.
+
 ## Earth land mask
 
 Made with Natural Earth. 1:110m physical land polygons by Tom Patterson, Nathaniel Vaughn Kelso and contributors. Public domain under https://www.naturalearthdata.com/about/terms-of-use/ . Source downloaded 2026-12-12 from https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson and kept as qa/land.geojson. land.ts contains the polygon rings projected to an equirectangular path at 10 units per degree, rounded to integers. The application rasterizes the path into the mask locally. No map tiles, satellite imagery or API calls.

@@ -71,13 +71,24 @@ export function sprite(i:number,d:number,offset=0,withRings=true){
 // Shared by the map and the HTML views. Only generate the views actually requested.
 const previews:HTMLCanvasElement[]=[]
 const urls:string[]=[]
+// Generated once from the same nine procedural thumbnails. Never wait on the file.
+export function atlasTile(i:number){
+ const atlas=(window as Window & {orbitAtlas?:HTMLImageElement}).orbitAtlas
+ if(atlas?.complete&&atlas.naturalWidth===1532&&atlas.naturalHeight===536)
+  return {atlas,x:i?460+(i-1)%4*268:0,y:i>4?268:0,size:i===0?460:268}
+}
+function preview(i:number){
+ const tile=atlasTile(i)
+ if(tile){
+  const {atlas,x,y,size}=tile,c=canvas(size)
+  c.getContext('2d')!.drawImage(atlas,x,y,size,size,0,0,size,size)
+  return c
+ }
+ return sprite(i,i===0?192:112)
+}
 export function thumbnail(i:number){
- return previews[i]??=sprite(i,i===0?192:112)
+ return previews[i]??=preview(i)
 }
 export function thumbnailUrl(i:number){
  return urls[i]??=thumbnail(i).toDataURL()
 }
-
-
-
-
