@@ -68,7 +68,15 @@ export function sprite(i:number,d:number,offset=0,withRings=true){
  if(i===6&&withRings)rings(ctx,r,true)
  return c
 }
-export const thumbs=bodies.map((_,i)=>sprite(i,i===0?192:112))
+// Shared by the map and the HTML views. Only generate the views actually requested.
+const previews:HTMLCanvasElement[]=[]
+const urls:string[]=[]
+export function thumbnail(i:number){
+ return previews[i]??=sprite(i,i===0?192:112)
+}
+export function thumbnailUrl(i:number){
+ return urls[i]??=thumbnail(i).toDataURL()
+}
 
 
 

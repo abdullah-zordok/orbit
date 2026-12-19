@@ -1,6 +1,6 @@
 import {geometry,position,presets,readEclipse,checkOrder,earthSize,moonSize,slope,eclipseSource} from './eclipse-model.ts'
 import {lighting,phaseLabels} from './phase-model.ts'
-import {thumbs} from './art.ts'
+import {thumbnailUrl} from './art.ts'
 import {portrait} from './lunar-art.ts'
 import './eclipse.css'
 
@@ -17,7 +17,7 @@ export function eclipseScreen(ar:boolean,challenge:boolean){
  const t=(en:string,arabic:string)=>ar?arabic:en
  const num=(n:number)=>n.toLocaleString(ar?'ar-EG':'en-US',{maximumFractionDigits:1})
  const names:Record<string,string>={sun:t('Sun','الشمس'),moon:t('Moon','القمر'),earth:t('Earth','الأرض')}
- const pics:Record<string,string>={sun:thumbs[0].toDataURL(),moon:portrait(0),earth:thumbs[3].toDataURL()}
+ const pics:Record<string,string>={sun:thumbnailUrl(0),moon:portrait(0),earth:thumbnailUrl(3)}
  const title=t('Eclipse lab','الكسوف والخسوف')
  const solar=t('Solar eclipse','كسوف الشمس'),lunar=t('Lunar eclipse','خسوف القمر')
  const route=(path:string,label:string,cls='')=>'<button data-act="'+path+'" class="'+cls+'">'+label+'</button>'

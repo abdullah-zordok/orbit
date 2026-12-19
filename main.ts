@@ -17,12 +17,14 @@ import {portrait} from './lunar-art.ts'
 import './atlas.css'
 import {eclipseScreen,setEclipseAngle,getEclipseTurn,resetEclipse} from './eclipse.ts'
 import {phaseTurn,useOrbitTurn,phaseScreen,pausePhase,resetPhases} from './phases.ts'
-let phaseFrame:((dt:number)=>void)|undefined
+// Return true only when the lab needs another animation frame.
+type LabTick=(dt:number)=>boolean|void
+let phaseFrame:LabTick|undefined
 const hostImages=new Map<number,string>()
 let book=readBook(''),choice=-1,factor=1,restoreTarget='settings'
 try{book=readBook(localStorage.getItem('orbit-moons')||'')}catch{}
 import {journey,measure,readProgress,bodies as B,advance,angle,size,ratio,destination,references} from './domain.ts'
-import {canvas,random,thumbs,sprite,rings} from './art.ts'
+import {canvas,random,thumbnail,thumbnailUrl,sprite,rings} from './art.ts'
 const app=document.querySelector<HTMLElement>('#app')!,dialog=document.querySelector('dialog')!
 const $=<T extends HTMLElement=HTMLElement>(s:string)=>document.querySelector<T>(s)!
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -62,8 +64,8 @@ function group(keys:string[],key:string,value:number){return '<div class="group"
 function header(){
  return '<header>'+btn('/system','<img src="/brand/inverse.svg" alt="" width="42" height="42">ORBIT','logo')+'<nav>'+['system','moons','compare','lab','tour','sources'].map((s,i)=>btn('/'+s,icon(s)+[l('System','المجموعة'),l('Moons','الأقمار'),l('Compare','المقارنة'),l('Time lab','الزمن'),l('Tour','الجولة'),l('Sources','المراجع')][i],s===page||s==='compare'&&(page==='solar-day'||page==='sun-disks'||page==='transit'||page==='mystery')||s==='lab'&&(isPrediction()||page.startsWith('signal')||page==='parallax'||page==='equal-areas'||page==='seasons'||page==='noon-shadow'||page==='retrograde'||page==='conjunction')||s==='moons'&&['moon-compare','discover','phases','phase-challenge','eclipses','eclipse-order'].includes(page)||s==='system'&&page==='body'?'current':'')).join('')+'</nav><div>'+picker()+btn('lang',l('عربي','EN'),'language')+btn('settings',icon('settings'),'',l('Settings','الإعدادات'))+'</div></header>'
 }
-const images=thumbs.map(c=>c.toDataURL()),plainSaturn=sprite(6,360,0,false).toDataURL()
-function thumb(i:number,plain=false){return '<img alt="" src="'+(plain&&i===6?plainSaturn:images[i])+'">'}
+let plainSaturn:string|undefined
+function thumb(i:number,plain=false){return '<img alt="" src="'+(plain&&i===6?(plainSaturn??=sprite(6,360,0,false).toDataURL()):thumbnailUrl(i))+'">'}
 const rates=[.25,1,10,100]
 function attachBodyStrip(strip:HTMLElement){
  const items=Array.from(strip.querySelectorAll('button'))
@@ -98,8 +100,11 @@ function updateZoomControls(){
  $('.tools [data-act=minus]').setAttribute('aria-disabled',String(zoom<=.55+1e-8))
  $('.tools [data-act=plus]').setAttribute('aria-disabled',String(zoom>=1.6-1e-8))
 }
+function clockMarkup(){
+ return '<div class="clock">'+btn('play',icon(speed?'pause':'tour'),'play',speed?l('Pause time','أوقف الزمن'):l('Resume time','شغّل الزمن'))+'<div><small>'+(speed?l('Running','يعمل'):l('Paused','متوقف'))+'</small><strong id="days"></strong></div>'+group(rates.map(x=>number(x,2)+' '+l('d/s','ي/ث')),'rate',rates.indexOf(speed||last))+btn('resetTime',icon('reset'),'',l('Reset time','صفّر الزمن'))+''+btn('/lab',icon('lab')+l('Time lab','مختبر الزمن'),'labbtn')+'<span class="model">'+l('Circular model · illustrative positions','مدارات دائرية · مواقع توضيحية')+'</span></div>'
+}
 function controls(){
- return '<footer><div class="clock">'+btn('play',icon(speed?'pause':'tour'),'play',speed?l('Pause time','أوقف الزمن'):l('Resume time','شغّل الزمن'))+'<div><small>'+(speed?l('Running','يعمل'):l('Paused','متوقف'))+'</small><strong id="days"></strong></div>'+group(rates.map(x=>number(x,2)+' '+l('d/s','ي/ث')),'rate',rates.indexOf(speed||last))+btn('resetTime',icon('reset'),'',l('Reset time','صفّر الزمن'))+''+btn('/lab',icon('lab')+l('Time lab','مختبر الزمن'),'labbtn')+'<span class="model">'+l('Circular model · illustrative positions','مدارات دائرية · مواقع توضيحية')+'</span></div><div class="strip" role="navigation" aria-label="'+l('Body index','فهرس الأجرام')+'">'+B.map((b,i)=>btn('pick'+i,thumb(i)+name(i),i===id?'chosen':'')).join('')+'</div></footer>'
+ return '<footer>'+clockMarkup()+'<div class="strip" role="navigation" aria-label="'+l('Body index','فهرس الأجرام')+'">'+B.map((b,i)=>btn('pick'+i,thumb(i)+name(i),i===id?'chosen':'')).join('')+'</div></footer>'
 }
 const back=()=>btn('/system',icon('left')+l('Solar system','المجموعة الشمسية'),'back')
 const type=(i:number)=>[l('Star','نجم'),l('Rocky planet','كوكب صخري'),l('Gas giant','عملاق غازي'),l('Ice giant','عملاق جليدي')][i===0?0:i<5?1:i<7?2:3]
@@ -119,15 +124,26 @@ function system(){
 }
 function map(){
  const sky=$('#sky'),c=$<HTMLCanvasElement>('#sky canvas'),ctx=c.getContext('2d')!,labels=Array.from(sky.querySelectorAll<HTMLButtonElement>('button'))
- let prev=-1
+ const observer=new ResizeObserver(wake)
+ observer.observe(sky)
+ dispose=()=>observer.disconnect()
+ let prev=-1,lastDpr=0
  frame=()=>{
  const w=sky.clientWidth,h=sky.clientHeight,dpr=Math.min(devicePixelRatio,high?2:1)
- if(prev===days&&c.width===Math.round(w*dpr)&&c.height===Math.round(h*dpr))return
- prev=days;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.scale(dpr,dpr)
+ const width=Math.round(w*dpr),height=Math.round(h*dpr)
+ const resized=c.width!==width||c.height!==height
+ if(!resized&&prev===days&&lastDpr===dpr)return
+ prev=days;lastDpr=dpr
+ if(resized){c.width=width;c.height=height}
+ ctx.setTransform(dpr,0,0,dpr,0,0)
+ if(!resized)ctx.clearRect(0,0,width/dpr,height/dpr)
  const mobile=w<570,rx=w*.48,ry=Math.min(h*.451,rx*.79),s=Math.min(w/930,h/580),cx=w*.5,cy=h*.51
  const close=mode===1&&inner
  const radius=(i:number)=>mode===1?B[i].distance/B[close?4:8].distance:mode===2?[0,.36,.44,.52,.60,.70,.8,.9,1][i]:[0,.156,.254,.36,.46,.584,.716,.86,1][i]
- function point(i:number){const a=angle(i,days),r=radius(i);return [cx+rx*r*Math.cos(a),cy+ry*r*(Math.sin(a)-.29*Math.cos(a))]}
+ const points=B.map((_,i)=>{
+  const a=angle(i,days),r=radius(i),cos=Math.cos(a)
+  return [cx+rx*r*cos,cy+ry*r*(Math.sin(a)-.29*cos)]
+ })
  for(let i=close?4:8;i>0;i--){
  ctx.beginPath();for(let j=0;j<=180;j++){const a=j*Math.PI/90,r=radius(i);ctx.lineTo(cx+rx*r*Math.cos(a),cy+ry*r*(Math.sin(a)-.29*Math.cos(a)))}
  ctx.strokeStyle=i===id?'#5bd7f5a3':'#87aac245';ctx.lineWidth=i===id?1.25:1;ctx.stroke()
@@ -135,14 +151,14 @@ function map(){
  const used:number[][]=[]
  for(const i of [id,...B.map((_,i)=>i).filter(i=>i!==id)]){
  if(close&&i>4){labels[i].style.visibility='hidden';continue}
- const [x,y]=point(i),d=mode===1?(close?[68,23,30,36,28][i]*s:[4,2,3,3,3,32*s,31*s,27*s,28*s][i]):mode===2?size(B[i].diameter,B[0].diameter,145*s):[103,15,26,32,23,70,58,39,37][i]*s
+ const [x,y]=points[i],d=mode===1?(close?[68,23,30,36,28][i]*s:[4,2,3,3,3,32*s,31*s,27*s,28*s][i]):mode===2?size(B[i].diameter,B[0].diameter,145*s):[103,15,26,32,23,70,58,39,37][i]*s
  if(!i){let g=ctx.createRadialGradient(x,y,d*.4,x,y,d*1.28);g.addColorStop(0,'#ff771370');g.addColorStop(.42,'#ff59001f');g.addColorStop(1,'#ff590000');ctx.fillStyle=g;ctx.fillRect(x-d*1.3,y-d*1.3,d*2.6,d*2.6)}
- ctx.drawImage(thumbs[i],x-d*1.2,y-d*1.2,d*2.4,d*2.4)
+ ctx.drawImage(thumbnail(i),x-d*1.2,y-d*1.2,d*2.4,d*2.4)
  if(id===i){ctx.strokeStyle='#5bd7f5';ctx.lineWidth=1.6;for(let j=0;j<4;j++){ctx.beginPath();ctx.arc(x,y,d*.64+5,j*Math.PI/2+.52,j*Math.PI/2+1.06);ctx.stroke()}}
  const el=labels[i];let lx=Math.max(35,Math.min(w-35,x)),ly=y+(y>h*.82?-1:1)*(d*.55+(mobile?14:19))
  const collides=(px:number,py:number)=>used.some(([a,b])=>Math.abs(a-px)<(mobile?65:74)&&Math.abs(b-py)<30)||B.some((_,j)=>{
  if(close&&j>4)return false
- const [ox,oy]=point(j)
+ const [ox,oy]=points[j]
  return Math.abs(ox-px)<(j===0?50*s:15*s)+22&&Math.abs(oy-py)<(j===0?50*s:12*s)+7
  })
  let hide=i!==id&&mode===1&&!inner&&i<5
@@ -187,12 +203,12 @@ function scene(fly:boolean){
  function fallback(event?:Event){
  event?.preventDefault()
  if(v!==version)return
- gl?.dispose();gl=undefined;old=NaN
+ gl?.dispose();gl=undefined;old=NaN;wake()
  $('#fallback').innerHTML=l('2D view','عرض ثنائي')+btn('retry',l('Retry 3D','إعادة المحاولة'))
  }
  glcanvas.addEventListener('webglcontextlost',fallback);glcanvas.addEventListener('webglcontextrestored',restore)
  if(high&&glcanvas.getContext('webgl2',{alpha:true,antialias:true})){
- import('./gl.ts').then(m=>{if(v===version){gl=m.globe(glcanvas,i,high);old=NaN}}).catch(()=>fallback())
+ import('./gl.ts').then(m=>{if(v===version){gl=m.globe(glcanvas,i,high);old=NaN;wake()}}).catch(()=>fallback())
  }else if(high)fallback()
  dispose=()=>{glcanvas.removeEventListener('webglcontextrestored',restore);glcanvas.removeEventListener('webglcontextlost',fallback);gl?.dispose();if(gl)glcanvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext()}
  const base=sprite(i,440)
@@ -212,7 +228,7 @@ function scene(fly:boolean){
  const area=$('.scene')
  let x=0
  area.onpointerdown=e=>{if(e.target===area||e.target===c||e.target===el){x=e.clientX;area.setPointerCapture(e.pointerId)}}
- area.onpointermove=e=>{if(area.hasPointerCapture(e.pointerId)){turn+=(e.clientX-x)*.015;x=e.clientX}}
+ area.onpointermove=e=>{if(area.hasPointerCapture(e.pointerId)){turn+=(e.clientX-x)*.015;x=e.clientX;wake()}}
  if(fly&&motion){
  const panel=$('.flight');panel.hidden=false
  travel=el.animate([{scale:'.35',translate:'18% -8%'},{scale:'1',translate:'0 0'}],{duration:1150,easing:'cubic-bezier(.2,.65,.23,1)'})
@@ -232,6 +248,7 @@ function sources(){
  return '<article>'+back()+'<h1>'+l('Sources & model','المصادر والنموذج')+'</h1><p>'+l('Checked 12 December 2026. Diameters are twice the volumetric mean radii. Distances and periods are rounded. Solar orbit fields do not apply. Solar tilt is relative to the ecliptic.','تاريخ التحقق ١٢ ديسمبر ٢٠٢٦. القطر يساوي ضعف متوسط نصف القطر الحجمي. المسافات والدورات تقريبية. لا تنطبق حقول المدار على الشمس وميلها مقاس بالنسبة لمستوى الكسوف.')+'</p>'+satelliteSources.map((url,i)=>'<a href="'+url+'" target="_blank" rel="noopener">NASA · '+[l('JPL satellite radii','أنصاف أقطار الأقمار'),l('JPL lunar orbit and satellite distances','مدار القمر ومسافات الأقمار'),l('Jovian satellite periods','دورات أقمار المشتري')][i]+' ↗</a>').join('')+references.map((url,i)=>'<a href="'+url+'" target="_blank" rel="noopener">NASA / '+[l('JPL · radii and rotation','مختبر الدفع النفاث · الأنصاف والدوران'),l('NSSDCA · distances, tilt and periods','المسافات والميل والدورات'),l('NSSDCA · Sun','الشمس')][i]+' ↗</a>').join('')+'<p>'+l('Each simulated Earth day advances an orbit by one revolution divided by its period in days. These are circular paths with invented starting angles, not live positions. Speed is in Earth days per second. Surface spin, textures, lighting and rings are artistic. Land outlines by Natural Earth (public domain). Lab distances equal orbit circumference times elapsed days divided by orbital period. M means million. Audio is synthesized here.','كل يوم أرضي يقدّم الجرم بجزء من دورة يساوي مقلوب مدته المدارية بالأيام. المدارات دائرية وزوايا البدء افتراضية ولا تمثل رصدًا حيًا. السرعة بالأيام الأرضية في الثانية. دوران المجسمات والكسوة والإضاءة والحلقات فنية. حدود اليابسة من ناتشورال إرث ضمن الملك العام. المسافة تساوي محيط المدار مضروبًا في الأيام المنقضية مقسومة على مدة الدورة. الصوت مولّد محليًا.')+'</p></article>'
 }
 function render(fly=false){
+ wake()
  app.dataset.motion=motion?'on':'off'
  if(page==='equal-areas')saveOrbit()
  if(page==='transit')saveTransit()
@@ -267,7 +284,7 @@ function render(fly=false){
   return
  }
  if(['phases','phase-challenge','eclipses','eclipse-order','signal','signal-quiz','seasons','retrograde','solar-day','conjunction','sun-disks','transit','mystery','equal-areas','parallax','noon-shadow'].includes(page)){
- const view=page==='parallax'?parallaxScreen(ar):page==='equal-areas'?areaScreen(ar,motion):page==='mystery'?mysteryScreen(ar):page==='transit'?transitScreen(ar,motion):page==='sun-disks'?diskScreen(ar):page==='conjunction'?pairScreen(ar,motion,miles,days):page==='solar-day'?solarScreen(ar,motion):page==='retrograde'?retroScreen(ar,motion):page==='seasons'||page==='noon-shadow'?seasonScreen(ar,page==='noon-shadow'):page.startsWith('signal')?signalScreen(ar,page==='signal-quiz',motion,miles,days):page.startsWith('eclipse')?eclipseScreen(ar,page==='eclipse-order'):phaseScreen(ar,page==='phase-challenge')
+ const view=page==='parallax'?parallaxScreen(ar):page==='equal-areas'?areaScreen(ar,motion):page==='mystery'?mysteryScreen(ar):page==='transit'?transitScreen(ar,motion):page==='sun-disks'?diskScreen(ar):page==='conjunction'?pairScreen(ar,motion,miles,days):page==='solar-day'?solarScreen(ar,motion):page==='retrograde'?retroScreen(ar,motion):page==='seasons'||page==='noon-shadow'?seasonScreen(ar,page==='noon-shadow'):page.startsWith('signal')?signalScreen(ar,page==='signal-quiz',motion,miles,days):page.startsWith('eclipse')?eclipseScreen(ar,page==='eclipse-order'):phaseScreen(ar,page==='phase-challenge',wake)
  app.innerHTML=header()+view.html
  phaseFrame=view.attach()
  $<HTMLSelectElement>('.index').onchange=e=>{const val=(e.target as HTMLSelectElement).value;if(val!=='')go('/body/'+B[Number(val)].slug)}
@@ -407,10 +424,25 @@ onpopstate=e=>{
  tip=false;zoom=1;turn=answer=0;render()
 }
 if(location.pathname==='/')history.replaceState({},'','/system')
-let frameTick:((dt:number)=>void)|undefined
+let frameTick:LabTick|undefined
 let previous=0
 let blurred=false,frozen=false
-function syncClock(){previous=0;if(document.hidden||blurred||frozen)save()}
+// Keep at most one pending frame. A static view sleeps until input, resize or asset readiness.
+let pending:number|undefined
+function suspended(){return document.hidden||blurred||frozen}
+function wake(){
+ if(pending===undefined&&!suspended())pending=requestAnimationFrame(tick)
+}
+function syncClock(){
+ previous=0
+ if(suspended()){
+  if(pending!==undefined)cancelAnimationFrame(pending)
+  pending=undefined
+  save()
+ }else wake()
+}
+document.addEventListener('click',wake,true)
+window.addEventListener('resize',wake)
 document.onvisibilitychange=syncClock
 window.addEventListener('blur',()=>{blurred=true;syncClock()})
 window.addEventListener('focus',()=>{blurred=false;syncClock()})
@@ -418,19 +450,28 @@ document.addEventListener('freeze',()=>{frozen=true;syncClock()})
 document.addEventListener('resume',()=>{frozen=false;syncClock()})
 window.addEventListener('pageshow',()=>{frozen=false;blurred=!document.hasFocus();syncClock()})
 function draw(){
- $('#days').textContent=l('Day ','اليوم ')+number(days,1)
+ const counter=$('#days')
+ const text=l('Day ','اليوم ')+number(days,1)
+ if(counter.textContent!==text)counter.textContent=text
  frame()
 }
 function tick(now:number){
- if(!document.hidden&&!blurred&&!frozen&&now-previous>=(high?32:49)){
- const dt=previous?Math.min(.08,(now-previous)/1000):0;previous=now
- if(isPrediction())frameTick?.(dt)
- else if(phaseFrame)phaseFrame(dt)
- else if(page!=='seasons'&&page!=='noon-shadow'&&page!=='mystery'&&page!=='parallax'){days=advance(days,dt,speed);draw()}
+ pending=undefined
+ if(suspended())return
+ if(previous&&now-previous<(high?32:49)){wake();return}
+ const dt=previous?Math.min(.08,(now-previous)/1000):0
+ let keepGoing:boolean|void=false
+ if(isPrediction())keepGoing=frameTick?.(dt)
+ else if(phaseFrame)keepGoing=phaseFrame(dt)
+ else if(page!=='seasons'&&page!=='noon-shadow'&&page!=='mystery'&&page!=='parallax'){
+  days=advance(days,dt,speed)
+  draw()
+  keepGoing=!!speed
  }
- requestAnimationFrame(tick)
+ previous=keepGoing?now:0
+ if(keepGoing)wake()
 }
-render();requestAnimationFrame(tick)
+render()
 
 
 const stars=canvas(760,610),sky=stars.getContext('2d')!,rng=random(4717)
@@ -477,7 +518,7 @@ function attachLab(){
  const slider=$<HTMLInputElement>('#scrub'),period=B[id].days
  const extent=Math.max(period,days-origin)
  slider.max=String(extent)
- slider.oninput=()=>{speed=0;days=origin+Number(slider.value);refreshClock();frame()}
+ slider.oninput=()=>{speed=0;days=origin+Number(slider.value);refreshClock()}
  slider.onchange=save
  $<HTMLSelectElement>('#target').onchange=e=>{id=Number((e.target as HTMLSelectElement).value);answer=0;save();render();$('#target').focus()}
  const traces=Array.from(document.querySelectorAll<HTMLElement>('.trace'))
@@ -511,7 +552,7 @@ function showLabAnswer(reveal:boolean){
  showResult(result,$('[data-act=answer'+answer+']'),answer===winner,message,reveal)
 }
 function refreshClock(){
- const holder=document.createElement('div');holder.innerHTML=controls()
+ const holder=document.createElement('div');holder.innerHTML=clockMarkup()
  $('.clock').replaceWith(holder.querySelector('.clock')!);draw()
 }
 

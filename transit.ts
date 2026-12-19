@@ -183,6 +183,7 @@ export function transitScreen(ar:boolean,motion:boolean){
  state.x=Math.min(reach,state.x+dt*.24)
  if(state.x===reach){active=false;saveTransit()}
  draw()
+ return active
  }
  }
  return {html,attach}

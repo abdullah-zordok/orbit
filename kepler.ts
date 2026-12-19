@@ -114,7 +114,7 @@ export function areaScreen(ar:boolean,motion:boolean){
  stop()
  }
  measure()
- return (dt:number)=>{if(playing){state.t=wrap(state.t+dt/20);draw()}}
+ return (dt:number)=>{if(playing){state.t=wrap(state.t+dt/20);draw()}return playing}
  }
  return {html,attach}
 }

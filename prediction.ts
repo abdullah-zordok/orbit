@@ -220,5 +220,5 @@ export function mount({ar,motion,id,page,root,thumb,go}:Context){
  else if(page==='orbit-journal')journal()
  else if(params.has('attempt')&&!attempt)shell(`<h1>${t('Attempt unavailable','المحاولة غير متاحة')}</h1>${link('predict',t('Start over','ابدأ من جديد'))}`)
  else stage()
- return {tick(dt:number){if(running&&attempt)advance(attempt.progress+dt/playbackSeconds(attempt.planet))},close(){pause();signal.abort()}}
+ return {tick(dt:number){if(running&&attempt)advance(attempt.progress+dt/playbackSeconds(attempt.planet));return running},close(){pause();signal.abort()}}
 }

@@ -158,6 +158,7 @@ export function solarScreen(ar:boolean,motion:boolean){
  state.time=Math.min(span,state.time+dt*span/24)
  if(state.time>=span){active=false;saveSolar()}
  draw()
+ return active
  }
  }
  return {html,attach}

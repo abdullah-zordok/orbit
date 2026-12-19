@@ -156,6 +156,7 @@ export function pairScreen(ar:boolean,motion:boolean,miles:boolean,systemDay:num
  state.day=Math.min(windowDays,state.day+dt*16)
  if(state.day===windowDays){running=false;saveView()}
  draw()
+ return running
  }
  }
  return {html,attach}

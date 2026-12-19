@@ -140,6 +140,7 @@ export function retroScreen(ar:boolean,motion:boolean){
  if(day===limit)playing=false
  if(!playing||Math.abs(day-lastSave)>=1){persist();lastSave=day}
  draw()
+ return playing
  }
  }
  return {html,attach}

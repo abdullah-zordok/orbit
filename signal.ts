@@ -134,6 +134,7 @@ export function signalScreen(ar:boolean,quiz:boolean,motion:boolean,miles:boolea
  progress=Math.min(2,progress+dt*data.rate/4)
  if(progress===2)active=false
  update()
+ return active
  }
  }
  return {html,attach}

@@ -14,7 +14,7 @@ export function pausePhase(){playing=false;store()}
 let sun='',earth=''
 const surface=canvas(512)
 let ready=false
-function prepare(){
+function prepare(wake:()=>void){
  if(sun)return
  sun=sprite(0,260).toDataURL('image/webp',.96)
  earth=sprite(3,240).toDataURL('image/webp',.96)
@@ -30,7 +30,7 @@ function prepare(){
  g.fillStyle='rgba(14,28,42,.065)';g.fill()
  }
  }
- ready=true
+ ready=true;wake()
  }
  img.src=portrait(0,true)
 }
@@ -57,8 +57,8 @@ function paint(c:HTMLCanvasElement,turn:number,south:boolean,texture=true){
  }
  g.restore()
 }
-export function phaseScreen(ar:boolean,quiz:boolean){
- prepare()
+export function phaseScreen(ar:boolean,quiz:boolean,wake:()=>void){
+ prepare(wake)
  const l=(en:string,arabic:string)=>ar?arabic:en
  const label=(i:number)=>phaseLabels[i][+ar]
  const num=(n:number,d=1)=>n.toLocaleString(ar?'ar-EG':'en-US',{maximumFractionDigits:d})
@@ -95,14 +95,14 @@ export function phaseScreen(ar:boolean,quiz:boolean){
  '<details><summary>'+l('Why 29.5 days?  ·  Model & sources','لماذا ٢٩٫٥ يومًا؟  ·  النموذج والمراجع')+'</summary><p>'+l('The Moon orbits Earth in about 27.3 days. Earth also moves around the Sun, so returning to the same lighting takes about 29.5 days. The Sun lights half the Moon. The percentage refers to the visible disk, not brightness. This circular diagram omits eclipses and uses enlarged bodies. South rotates the view by 180°.','يدور القمر حول الأرض في نحو ٢٧٫٣ يومًا. وتتحرك الأرض حول الشمس، فيحتاج القمر إلى نحو ٢٩٫٥ يومًا لتتكرر الإضاءة نفسها. تضيء الشمس نصف القمر، والنسبة تخص مساحة الجزء المضاء من القرص المرئي. يتجاهل الرسم الدائري الخسوف ويكبّر الأجرام. يدير المنظور الجنوبي الصورة ١٨٠ درجة.')+'</p>'+phaseSources.map((url,i)=>'<a target="_blank" rel="noopener" href="'+url+'">'+(i?'USNO · Moon phases':'NASA · Daily Moon Guide')+' ↗</a>').join('')+'</details>'
  }
  const html='<article class="phase-lab '+(quiz?'quiz-mode':'')+'">'+top+(quiz?question():stage())+'</article>'
- function attach(): (dt:number)=>void {
+ function attach(): (dt:number)=>boolean {
  let activeLoop:(dt:number)=>void
  function bind(){
  
  const root=document.querySelector<HTMLElement>('.phase-lab')!
  const get=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!
  function refresh(key:string){
- const updated=phaseScreen(ar,quiz)
+ const updated=phaseScreen(ar,quiz,wake)
  root.outerHTML=updated.html
  document.querySelector<HTMLElement>('[data-p="'+key+'"]')?.focus({preventScroll:true})
  bind()
@@ -166,7 +166,7 @@ export function phaseScreen(ar:boolean,quiz:boolean){
  }
  }
  bind()
- return (dt:number)=>activeLoop(dt)
+ return (dt:number)=>{activeLoop(dt);return playing&&!quiz}
  }
  return {html,attach}
 }
