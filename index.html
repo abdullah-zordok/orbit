@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORBIT</title><link rel="icon" type="image/svg+xml" href="/brand/favicon.svg"><script>
-if (location.pathname === '/' || location.pathname === '/system') {
+if (/^\/($|system|body|tour|lab|compare|sources|moon|discover)/.test(location.pathname)) {
   const atlas = new Image()
-  atlas.src = '/orbit-map-v1.webp'
+  atlas.src = '/orbit-map-v2.webp'
   window.orbitAtlas = atlas
 }
 </script></head><body><div id="app">ORBIT …</div><dialog></dialog><script type="module" src="/main.ts"></script></body></html>

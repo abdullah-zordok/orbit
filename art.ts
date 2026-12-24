@@ -52,13 +52,13 @@ export function rings(ctx:CanvasRenderingContext2D,r:number,front:boolean){
  }
  ctx.restore()
 }
-export function sprite(i:number,d:number,offset=0,withRings=true){
+export function sprite(i:number,d:number,offset=0,withRings=true,map?:CanvasImageSource){
  const c=canvas(d*2.4),ctx=c.getContext('2d')!,r=d/2
  ctx.translate(c.width/2,c.height/2)
  if(i===6&&withRings)rings(ctx,r,false)
  ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.clip()
  ctx.fillStyle=bodies[i].color;ctx.fillRect(-r,-r,d,d)
- const tex=texture(i,d*2)
+ const tex=map??texture(i,d*2)
  ctx.rotate(i===6?-.32:-.13)
  ctx.drawImage(tex,-r-(i===3?.56:offset)*d,-r,2*d,d)
  const g=ctx.createRadialGradient(-r*.58,-r*.58,0,-r*.56,-r*.48,r*1.69)
@@ -71,11 +71,11 @@ export function sprite(i:number,d:number,offset=0,withRings=true){
 // Shared by the map and the HTML views. Only generate the views actually requested.
 const previews:HTMLCanvasElement[]=[]
 const urls:string[]=[]
-// Generated once from the same nine procedural thumbnails. Never wait on the file.
+// The nine bodies, then Saturn without rings, rendered from the app's own 3D planets. Never wait on the file.
 export function atlasTile(i:number){
  const atlas=(window as Window & {orbitAtlas?:HTMLImageElement}).orbitAtlas
- if(atlas?.complete&&atlas.naturalWidth===1532&&atlas.naturalHeight===536)
-  return {atlas,x:i?460+(i-1)%4*268:0,y:i>4?268:0,size:i===0?460:268}
+ if(atlas?.complete&&atlas.naturalWidth===1800&&atlas.naturalHeight===536)
+  return {atlas,x:i===9?1532:i?460+(i-1)%4*268:0,y:i>4&&i<9?268:0,size:i===0?460:268}
 }
 function preview(i:number){
  const tile=atlasTile(i)
@@ -84,11 +84,13 @@ function preview(i:number){
   c.getContext('2d')!.drawImage(atlas,x,y,size,size,0,0,size,size)
   return c
  }
- return sprite(i,i===0?192:112)
+ return i===9?sprite(6,360,0,false):sprite(i,i===0?192:112)
 }
 export function thumbnail(i:number){
  return previews[i]??=preview(i)
 }
+/** Drop drawings made before the sheet arrived. */
+export function forgetThumbnails(){previews.length=urls.length=0}
 export function thumbnailUrl(i:number){
  return urls[i]??=thumbnail(i).toDataURL()
 }

@@ -1,17 +1,21 @@
 import * as T from 'three'
-import {texture} from './art.ts'
-export function globe(c:HTMLCanvasElement,i:number,high:boolean){
- const renderer=new T.WebGLRenderer({canvas:c,alpha:true,antialias:high})
- const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,10)
- cam.position.z=4
- const map=new T.CanvasTexture(texture(i,high?1024:512));map.colorSpace=T.SRGBColorSpace
- const mat=i?new T.MeshStandardMaterial({map,roughness:1}):new T.MeshBasicMaterial({map})
- const geo=new T.SphereGeometry(.999,high?96:48,high?64:32)
- const mesh=new T.Mesh(geo,mat);mesh.rotation.order='ZXY';mesh.rotation.z=i===6?.32:.13
- const sun=new T.DirectionalLight(0xffffff,4);sun.position.set(-4,3,2)
- scene.add(mesh,sun,new T.AmbientLight(0xaaccee,.12))
- renderer.setSize(high?960:480,high?960:480,false)
- return {draw(rad:number){mesh.rotation.y=rad+(i===3?-Math.PI*.65:0);renderer.render(scene,cam)},dispose(){geo.dispose();mat.dispose();map.dispose();renderer.dispose()}}
+import {fov,layer,planet,ringMap,stage,stars,surfaceMap} from './space.ts'
+import {clampPitch,distance} from './view-model.ts'
+export type View={w:number,h:number,dpr:number,turns:number,yaw:number,pitch:number,zoom:number,flight:number}
+/** Close-up of one body, seen by a free perspective camera. The Sun stays put while the camera moves. */
+export async function globe(c:HTMLCanvasElement,i:number){
+ const [map,night,clouds,rings]=await Promise.all([surfaceMap(i,false),i===3?layer('earth-night'):null,i===3?layer('earth-clouds'):null,i===6?ringMap():null])
+ const s=stage(c),body=planet(i,{map,night,clouds,rings},i===7?.15:i===6?1.02:.62),sky=stars(520,60)
+ s.scene.add(body.root,sky.mesh)
+ const light=i===6?new T.Vector3(-.92,.2,.62):new T.Vector3(-.8,.26,.72),center=new T.Vector3()
+ return {
+  draw({w,h,dpr,turns,yaw,pitch,zoom,flight}:View){
+   s.resize(w,h,dpr)
+   const size=(i===6?Math.min(.4*w,.54*h):Math.min(.675*w,i?.76*h:.64*h))*zoom*(.3+.7*flight)
+   s.look(-yaw-(1-flight)*1.1,clampPitch(pitch+(1-flight)*.5),distance(size/h,fov),center)
+   body.update(s.cam,light,turns)
+   s.render()
+  },
+  dispose(){body.dispose();sky.dispose();s.dispose()}
+ }
 }
-
-

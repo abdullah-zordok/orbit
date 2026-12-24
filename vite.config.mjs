@@ -3,6 +3,8 @@ import {defineConfig} from 'vite'
 // Keep only the entry stylesheet on the HTML response. Vite still loads each
 // instrument's own CSS with its dynamic import. The generated URLs are root-relative.
 export default defineConfig({
+ // Textures stay separate files, so one view never downloads another view's maps.
+ build:{assetsInlineLimit:file=>file.endsWith('.webp')?false:undefined},
  plugins:[{
   name:'orbit-entry-css',
   apply:'build',

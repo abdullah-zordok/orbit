@@ -1,6 +1,14 @@
 # ORBIT assets
 
-Surface shading, bands, rings, stars and interface icons are original procedural artwork in art.ts, main.ts and style.css. Earth uses a local Natural Earth land mask. Clouds, terrain colors and lighting are illustrative. Ambient audio uses local Web Audio oscillators. No third-party images, recordings, agency logos or endorsement.
+The 3D views use the Solar System Scope maps listed below. Stars, interface icons, and the drawn planets in the 2D labs and fallbacks are original procedural artwork in art.ts, main.ts and style.css. Drawn Earth uses a local Natural Earth land mask. Clouds, terrain colors and lighting are illustrative. Ambient audio uses local Web Audio oscillators. No recordings, agency logos or endorsement.
+
+## Planet textures · CC BY 4.0
+
+[Solar System Scope textures](https://www.solarsystemscope.com/textures/) by INOVE, licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). Based on NASA elevation and imagery data. Downloaded 2026-12-24 as the 2K files `2k_sun`, `2k_mercury`, `2k_venus_atmosphere`, `2k_earth_daymap`, `2k_earth_nightmap`, `2k_earth_clouds`, `2k_mars`, `2k_jupiter`, `2k_saturn`, `2k_saturn_ring_alpha`, `2k_uranus` and `2k_neptune`.
+
+Changes made: converted to WebP in `textures/`; Venus, Uranus and Neptune reduced to 1024 px and the clouds to 1536 px in grayscale; a 512 px copy (`-s`) of each body for the small views; the ring reduced to one row of pixels. Shaders adjust brightness and add night lights, clouds, the atmosphere rim and shadows. The license requires this credit to stay in the project and on the Sources page.
+
+Ring radii (1.18 to 2.34 Saturn radii across the image) were fitted to the B ring, Cassini division and A ring edges. Polar flattening is 0.935 for Jupiter and 0.902 for Saturn.
 
 - Space Grotesk Variable by The Space Grotesk Project Authors (2020), https://github.com/floriankarsten/space-grotesk via Fontsource. SIL OFL 1.1.
 - Noto Sans Arabic Variable by The Noto Project Authors (2022), https://github.com/notofonts/arabic via Fontsource. SIL OFL 1.1.
@@ -13,7 +21,7 @@ Numeric data checked 2026-12-12. Planet mean radii and sidereal rotation from ht
 
 The gravity lab uses the equatorial gravity column in [JPL Planetary Physical Parameters](https://ssd.jpl.nasa.gov/planets/phys_par.html) for Mercury, Venus, Earth and Mars (3.70, 8.87, 9.80 and 3.71 m/s² respectively). These are local constants. The vertical jump is a simulation with constant acceleration, no atmosphere, rotation or bounce.
 
-`public/orbit-map-v1.webp` is a local WebP sheet generated from the nine existing ORBIT procedural sprites in catalog order, including the same Natural Earth mask. It preserves the original dimensions of the Sun (460 px square) and eight planets (268 px square, four per row). Only the thumbnail artwork is compressed. The app still generates the original artwork directly if the sheet is unavailable at first draw.
+`public/orbit-map-v2.webp` is a sheet rendered from the app's own 3D planets, so it carries the Solar System Scope credit above. The Sun is 460 px square, the eight planets are 268 px square, four per row, and the last column holds Saturn without rings for size comparisons. The app draws the original procedural artwork if the sheet is unavailable.
 
 ## Earth land mask
 
