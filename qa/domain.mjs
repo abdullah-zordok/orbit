@@ -415,3 +415,28 @@ test('opposite hemispheres six months apart',()=>{
  if(a.length!==null)assert.ok(Number.isFinite(a.length)&&a.length>=0)
  }
 })
+
+import {pair,trail,trailPoint,race,lean,spinSign,clampPitch,distance} from '../view-model.ts'
+test('time lab race agrees with the time model',()=>{
+ assert.deepEqual(pair(6),[3,6]);assert.deepEqual(pair(3),[3,6]);assert.deepEqual(pair(1),[1,3])
+ const window=bodies[6].days
+ for(const days of [0,100,5373.5,10747,40000]){
+  const p=trail(3,days,days,window)
+  assert.ok(Math.abs(p.turns-journey(3,Math.min(days,window)).laps)<1e-9)
+  const [x,,z]=trailPoint(1,p,0),a=angle(3,days)
+  assert.ok(Math.hypot(x-Math.cos(a),z+Math.sin(a))<1e-6,'the head of the trail is the planet')
+ }
+ assert.equal(journey(3,window).laps.toFixed(2),'29.43')
+ // The trail starts where the race started and never sinks past the floor.
+ const p=trail(3,10747,10747,window),[x,y,z]=trailPoint(1,p,1),a=angle(3,0)
+ assert.ok(Math.hypot(x-Math.cos(a),z+Math.sin(a))<1e-6);assert.equal(y,-race.height)
+ assert.equal(trail(3,9e4,9e4,window).depth,race.height);assert.equal(trail(3,5,-2,window).span,0)
+})
+test('3D bodies use the listed tilt and spin',()=>{
+ assert.ok(Math.abs(lean(3)*180/Math.PI-23.4)<1e-9)
+ // Uranus and Venus: north up, turning backwards.
+ assert.ok(Math.abs(lean(7)*180/Math.PI-82.2)<1e-9);assert.equal(spinSign(7),-1);assert.equal(spinSign(2),-1);assert.equal(spinSign(6),1)
+ assert.ok(clampPitch(9)<Math.PI/2&&clampPitch(-9)>-Math.PI/2)
+ assert.ok(distance(.8,.5)>1&&distance(.8,.5)<distance(.4,.5))
+})
+test('old settings still load',()=>assert.equal(readProgress('{"v":2,"id":6,"other":3,"step":0,"days":10747,"origin":0,"precise":false,"mode":2}').mode,2))

@@ -46,11 +46,11 @@ for(const [width,height] of [[1440,900],[390,844],[768,1024],[360,800]]){
  if(width!==360){await click('hold');await click('skip')}
  await snap('saturn')
  if(width===1440){
- await p.waitForFunction(()=>window.currentGL?.canvas.width===960)
+ await p.waitForSelector('canvas.space.on')
  await p.evaluate(()=>{window.loss=window.currentGL.getExtension('WEBGL_lose_context');window.loss.loseContext()})
  await p.waitForSelector('#fallback button',{timeout:4000});await snap('fallback')
  await p.evaluate(()=>window.loss.restoreContext());await p.waitForSelector('#fallback button',{state:'detached',timeout:5000})
- await p.waitForFunction(()=>window.currentGL.canvas.width===960&&!window.currentGL.isContextLost())
+ await p.waitForSelector('canvas.space.on');assert(await p.evaluate(()=>!window.currentGL.isContextLost()))
  await snap('restored')
  }
  if(width===360){assert.equal(await p.locator('#days').textContent(),'Day 0');assert(await p.locator('.flight').isHidden())}
@@ -78,11 +78,11 @@ for(const [width,height] of [[1440,900],[390,844],[768,1024],[360,800]]){
  await p.locator('.index').selectOption('3');await title('Earth');if(width!==360)await click('skip');await snap('earth')
  if(width===390){
  const box=await p.locator('.scene').boundingBox()
- const start=await p.locator('.object canvas').evaluate(c=>c.toDataURL().slice(0,150000))
+ const start=(await p.locator('.scene').screenshot()).toString('base64')
  await p.mouse.move(box.x+box.width*.36,box.y+box.height*.5);await p.mouse.down()
  await p.mouse.move(box.x+box.width*.67,box.y+box.height*.5,{steps:5});await p.mouse.up()
  await p.waitForTimeout(180)
- assert.notEqual(await p.locator('.object canvas').evaluate(c=>c.toDataURL().slice(0,150000)),start)
+ assert.notEqual((await p.locator('.scene').screenshot()).toString('base64'),start)
  }
  await p.goBack();await title('Time lab');await p.locator('#target').selectOption('4');await click('zero');await click('jump')
  assert.match(await p.locator('#elapsed').innerText(),/687/)
@@ -96,7 +96,7 @@ for(const [width,height] of [[1440,900],[390,844],[768,1024],[360,800]]){
  await title('Uranus');await click('earth');await p.locator('.pair select').last().selectOption('7')
  assert.match(await p.locator('.result').innerText(),/1×/)
  if(width===360)for(let i=0;i<9;i++){await click('pick'+i);await p.waitForSelector('#fallback button');await click('earth');await click('/sources')}
- await click('settings');await click('setting0');await click('setting1');await click('setting2');await click('reset');await title('Saturn')
+ await click('settings');await click('setting0');await click('setting1');await click('setting2');await click('reset');await p.waitForURL('**/system');await title('Saturn')
  await p.goto('http://127.0.0.1:'+port+'/body/nope');await title('Destination not found');await click('/system')
  if(width===390){
  await click('rate3')

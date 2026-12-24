@@ -22,7 +22,8 @@ async function open(width,path,opts={}){
   const file=resolve('dist',pathname.includes('.')?pathname.slice(1):'index.html')
   return existsSync(file)?r.fulfill({path:file}):r.abort()
  })
- await p.addInitScript(({blocked})=>{
+ await p.addInitScript(({blocked,flat})=>{
+  if(flat)localStorage.setItem('orbit1',JSON.stringify({v:1,flat:true,motion:false}))
   window.calls=0
   const raf=requestAnimationFrame.bind(window)
   window.requestAnimationFrame=f=>raf(t=>{window.calls++;f(t)})
@@ -139,7 +140,8 @@ try{
   await old.close()
  }
  for(const lang of ['en','ar']){
-  const map=await open(390,'/system',{fail:lang==='ar'})
+  // Swiping between bodies belongs to the 2D map. In 3D the same gesture turns the camera.
+  const map=await open(390,'/system',{fail:lang==='ar',flat:true})
   if(lang==='ar')await map.tap('[data-act="lang"]')
   await map.waitForSelector('#sky')
   if(out)await map.screenshot({path:resolve(out,lang+'-map.png')})

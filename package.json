@@ -34,6 +34,7 @@
     "verify:round7": "npm run verify:year && node qa/signal.mjs && node qa/eclipses.mjs && node qa/phases.mjs && npm run verify:previous",
     "verify:round6": "npm run verify:light && node qa/eclipses.mjs && node qa/phases.mjs && npm run verify:previous",
     "verify:light": "npm test && npm run build && node qa/signal.mjs",
+    "verify:space": "npm test && npm run build && node qa/space.mjs",
     "verify:previous": "node qa/smoke.mjs && node qa/atlas.mjs"
   },
   "dependencies": {
